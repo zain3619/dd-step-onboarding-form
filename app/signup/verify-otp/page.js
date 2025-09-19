@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { ArrowLeft, Mail, Phone, Clock } from "lucide-react"
+import { profileService } from "@/lib/services/profile.service"
 
 
 export default function VerifyOTP() {
@@ -126,18 +127,14 @@ export default function VerifyOTP() {
       console.log("Sending verify-OTP request:", requestData)
       console.log("Registration data:", registrationData)
 
-      // Call API to verify OTP and complete registration
-      const response = await fetch("/api/verify-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestData),
-      })
+      // Call profile service to verify OTP and complete registration
+      const result = await profileService.verifyOTP(
+        requestData.identifier,
+        requestData.otp,
+        "registration"
+      )
 
-      const result = await response.json()
-
-      if (response.ok) {
+      if (result.message) {
         // Clear session storage
         sessionStorage.removeItem("registrationData")
         sessionStorage.removeItem("otpMethod")

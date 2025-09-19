@@ -6,7 +6,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Mail, Phone, CheckCircle } from "lucide-react"
-// import Navbar from "@/components/Navbar"
+import { profileService } from "@/lib/services/profile.service"
 
 export default function OTPMethodSelection() {
   const [registrationData, setRegistrationData] = useState(null)
@@ -54,22 +54,11 @@ export default function OTPMethodSelection() {
     setError("")
 
     try {
-      // Call API to generate OTP
-      const response = await fetch("/api/generate-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          method: selectedMethod,
-          email: selectedMethod === "email" ? registrationData.email : null,
-          phone: selectedMethod === "phone" ? registrationData.phone : null,
-        }),
-      })
+      // Call profile service to generate OTP
+      const identifier = selectedMethod === "email" ? registrationData.email : registrationData.phone;
+      const result = await profileService.generateOTP(identifier, "registration")
 
-      const result = await response.json()
-
-      if (response.ok) {
+      if (result.message) {
         // Store selected method and proceed to OTP verification
         sessionStorage.setItem("otpMethod", selectedMethod)
         router.push("/signup/verify-otp")
