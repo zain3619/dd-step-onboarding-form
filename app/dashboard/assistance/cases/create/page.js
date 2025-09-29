@@ -27,12 +27,8 @@ export default function CreateCasePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-   const userData = useUserStore();
-  // Get display name from profile or user data
-  const displayName = userData.profile?.full_name ;
-  const userEmail = userData.profile?.user_email ;
-const profile  = userData.profile;
-  // No need for useEffect to fetch profile - it's handled by UserContext
+  const userData = useUserStore();
+  const profile = userData.profile;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -86,10 +82,9 @@ const profile  = userData.profile;
       }));
     }
   };
-
   const handleSubmit = async (e) => {
     console.log("created");
-    
+
     e.preventDefault();
     setError(null);
     setLoading(true);
@@ -104,15 +99,15 @@ const profile  = userData.profile;
     // Check if all required documents are uploaded
     const requiredDocs = getRequiredDocuments();
     console.log(requiredDocs);
-    
+
     const missingDocs = requiredDocs.filter(doc => !uploadedFiles[doc.file_type]);
     if (missingDocs.length > 0) {
       setError('pleaseUploadAllRequiredDocuments', { documents: missingDocs.map(doc => doc.file_type).join(', ') });
       setLoading(false);
       return;
     }
-console.log( 
-           profile?.name)
+    console.log(
+      profile?.name)
     try {
       const response = await fetch('/api/create-assistance-case', {
         method: 'POST',
@@ -120,10 +115,10 @@ console.log(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-           ...formData,
-           profileName: profile?.name,
-           attachments: uploadedFiles,
-         }),
+          ...formData,
+          profileName: profile?.name,
+          attachments: uploadedFiles,
+        }),
       });
 
       const result = await response.json();
@@ -144,7 +139,7 @@ console.log(
     }
   };
 
- 
+
 
 
 
@@ -213,7 +208,7 @@ console.log(
                   name="selectedService"
                   value={formData.selectedService}
                   onChange={handleInputChange}
-                 className="w-full h-9 text-base px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full h-9 text-base px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   required
                 >
                   <option value="">{t('selectAssistanceType')}</option>
