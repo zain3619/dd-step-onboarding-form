@@ -6,7 +6,6 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Mail, Phone, CheckCircle } from "lucide-react"
-import { profileService } from "@/lib/services/profile.service"
 
 export default function OTPMethodSelection() {
   const [registrationData, setRegistrationData] = useState(null)
@@ -19,7 +18,7 @@ export default function OTPMethodSelection() {
     // Get registration data from sessionStorage
     const storedData = sessionStorage.getItem("registrationData")
     if (!storedData) {
-      // If no registration data, redirect back to sign-up
+  
       router.push("/signup")
       return
     }
@@ -54,16 +53,30 @@ export default function OTPMethodSelection() {
     setError("")
 
     try {
-      // Call profile service to generate OTP
-      const identifier = selectedMethod === "email" ? registrationData.email : registrationData.phone;
-      const result = await profileService.generateOTP(identifier, "registration")
+      // Call API endpoint to generate OTP
+      
+      const response = await fetch("/api/otp-generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+           method: selectedMethod,
+          email: selectedMethod === 'email' ? registrationData.email : null,
+          phone: selectedMethod === 'phone' ? registrationData.phone : null,
+          
+        }),
+        credentials: "include"
+      })
 
-      if (result.message) {
-        // Store selected method and proceed to OTP verification
+      const data = await response.json()
+
+      if (response.ok && data.message) {
+
         sessionStorage.setItem("otpMethod", selectedMethod)
         router.push("/signup/verify-otp")
       } else {
-        setError(result.message || "Failed to send OTP. Please try again.")
+        setError(data.message || "Failed to send OTP. Please try again.")
       }
     } catch (err) {
       setError("Network error. Please check your connection and try again.")
@@ -109,8 +122,6 @@ export default function OTPMethodSelection() {
 
   return (
     <div className=" bg-gray-50">
- 
-
       <div className="flex items-center justify-center py-12 mt-10 px-4 sm:px-6 lg:px-8">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">

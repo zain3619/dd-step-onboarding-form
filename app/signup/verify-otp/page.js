@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { ArrowLeft, Mail, Phone, Clock } from "lucide-react"
-import { profileService } from "@/lib/services/profile.service"
-
 
 export default function VerifyOTP() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""])
@@ -22,9 +20,10 @@ export default function VerifyOTP() {
   const router = useRouter()
 
   useEffect(() => {
-    // Get registration data and OTP method from sessionStorage
+  
     const storedData = sessionStorage.getItem("registrationData")
     const storedMethod = sessionStorage.getItem("otpMethod")
+console.log("storedData",storedData);
 
     if (!storedData || !storedMethod) {
       router.push("/signup")
@@ -53,16 +52,17 @@ export default function VerifyOTP() {
   }, [timeLeft])
 
   useEffect(() => {
-   
     if (inputRefs.current[0]) {
       inputRefs.current[0].focus()
     }
   }, [])
+
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60)
     const remainingSeconds = seconds % 60
     return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`
   }
+
   const handleOtpChange = (index, value) => {
     // Only allow digits
     if (!/^\d*$/.test(value)) return
@@ -115,26 +115,28 @@ export default function VerifyOTP() {
     setError("")
 
     try {
-      // Debug: Log the data being sent
-      const requestData = {
-        identifier: otpMethod === "email" ? registrationData.email : registrationData.phone,
-        method: otpMethod,
+      const identifier = otpMethod === "email" ? registrationData.email : registrationData.phone
+      const response = await fetch("/api/verify-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          identifier,
+         
+           method: otpMethod,
         otp: otpString,
         first_name: registrationData.firstName,
         last_name: registrationData.lastName,
         password: registrationData.password,
-      }
-      console.log("Sending verify-OTP request:", requestData)
-      console.log("Registration data:", registrationData)
+          
+        }),
+        credentials: "include"
+      })
 
-      // Call profile service to verify OTP and complete registration
-      const result = await profileService.verifyOTP(
-        requestData.identifier,
-        requestData.otp,
-        "registration"
-      )
+      const data = await response.json()
 
-      if (result.message) {
+      if (response.ok && data.message) {
         // Clear session storage
         sessionStorage.removeItem("registrationData")
         sessionStorage.removeItem("otpMethod")
@@ -142,7 +144,7 @@ export default function VerifyOTP() {
         // Redirect to sign-in with success message
         router.push("/signin?success=Registration completed successfully! Please sign in.")
       } else {
-        setError(result.message || "Invalid verification code. Please try again.")
+        setError(data.message || "Invalid verification code. Please try again.")
         // Clear OTP inputs on error
         setOtp(["", "", "", "", "", ""])
         inputRefs.current[0]?.focus()
@@ -161,27 +163,28 @@ export default function VerifyOTP() {
     setError("")
 
     try {
-      const response = await fetch("/api/generate-otp", {
+      const identifier = otpMethod === "email" ? registrationData.email : registrationData.phone
+      const response = await fetch("/api/otp-generate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          method: otpMethod,
-          email: otpMethod === "email" ? registrationData.email : null,
-          phone: otpMethod === "phone" ? registrationData.phone : null,
+          identifier,
+          type: "registration"
         }),
+        credentials: "include"
       })
 
-      const result = await response.json()
+      const data = await response.json()
 
-      if (result?.result?.message.status!="error") {
-        setTimeLeft(300) 
+      if (response.ok && data.message) {
+        setTimeLeft(300)
         setCanResend(false)
-        setOtp(["", "", "", "", "", ""]) 
+        setOtp(["", "", "", "", "", ""])
         inputRefs.current[0]?.focus()
       } else {
-        setError(result.message || "Failed to resend OTP. Please try again.")
+        setError(data.message || "Failed to resend OTP. Please try again.")
       }
     } catch (err) {
       setError("Network error. Please check your connection and try again.")
@@ -218,8 +221,6 @@ export default function VerifyOTP() {
 
   return (
     <div className="min-h-[calc(100vh-40px)] bg-gray-50">
-  
-
       <div className="flex items-center justify-center py-12 px-4 mt-10 sm:px-6 lg:px-8">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">

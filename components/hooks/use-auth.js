@@ -41,6 +41,10 @@ export function useAuth() {
 
   const logout = async () => {
     try {
+      // Clear custom cookies before signing out
+      document.cookie = "profileData=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax"
+      document.cookie = "hasProfile=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax"
+      
       clearUser()
       await signOut({ callbackUrl: "/" })
       return { success: true }

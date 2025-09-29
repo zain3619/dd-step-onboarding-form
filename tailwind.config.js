@@ -5,4 +5,13 @@ module.exports = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["Poppins", "sans-serif"], // Set Poppins as the default sans font
+        mono: ["var(--font-geist-mono)", "monospace"], // Keep Geist Mono for mono fonts
+      },
+    },
+  },
+  plugins: [],
 }

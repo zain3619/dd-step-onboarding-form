@@ -39,7 +39,7 @@ export default function SignInPage() {
       if (result?.error) {
         setError("Invalid credentials. Please try again.");
       } else {
-        // Get updated session to check profile status
+       
         const session = await getSession();
         if (session?.user?.hasProfile === false) {
           router.push("/create-profile");
@@ -72,6 +72,10 @@ export default function SignInPage() {
             headers: {
               "Content-Type": "application/json",
             },
+            body: JSON.stringify({
+              setCookieHeader: result.setCookieHeader,
+              userData: result.user
+            }),
           });
 
           if (cookieResponse.ok) {

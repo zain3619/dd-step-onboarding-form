@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useUserStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +12,6 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { profileService } from "@/lib/services/profile.service";
 import { toast } from "sonner";
 import {
   GetAllMunicipalities,
@@ -77,9 +77,9 @@ export default function CreateProfilePage() {
     if (!date_of_birth) return "";
     const today = new Date();
     const birthDate = new Date(date_of_birth);
-    
+
     if (isNaN(birthDate.getTime())) return "";
-    
+
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
 
@@ -176,7 +176,7 @@ export default function CreateProfilePage() {
 
     return errors;
   };
-const [SubmitData ,setSubmitData]=useState(false)
+  const [SubmitData, setSubmitData] = useState(false)
   const handleNext = () => {
     const errors = validateStep(currentStep);
     if (Object.keys(errors).length > 0) {
@@ -208,35 +208,84 @@ const [SubmitData ,setSubmitData]=useState(false)
       return;
     }
 
- 
+
     setError("");
-if(SubmitData){
-     setLoading(true);
-    try {
-      const result = await profileService.createProfile({
-        ...formData,
-        user_email: session?.user?.email,
-      });
+    if (SubmitData) {
+      setLoading(true);
+      try {
+        const response = await fetch("/api/create-profile", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ...formData,
+            user_email: session.user.email,
+          }),
+        });
 
-      if (!result) {
-        throw new Error("Failed to create profile");
+        const result = await response.json();
+        if (!result.success) {
+          throw new Error(result.message || "Failed to create profile");
+        }
+
+        // Update user store with new profile data
+        const updatedUser = {
+          ...session.user,
+          hasProfile: true,
+          profile: result.profile
+        };
+
+        // First update the profile separately to ensure it's properly updated
+        useUserStore.getState().setProfile(result.profile);
+
+        // Then update the user store with the complete user data
+        useUserStore.getState().setUser(updatedUser);
+
+        // Force localStorage update by accessing the store state
+        const currentState = useUserStore.getState();
+        console.log('Updated store state after profile creation:', {
+          hasProfile: currentState.hasProfile,
+          'user.hasProfile': currentState.user?.hasProfile,
+          profile: currentState.profile,
+          user: currentState.user
+        });
+
+        // Set a cookie to indicate profile creation success
+        document.cookie = `hasProfile=true; path=/; max-age=${60 * 60 * 24 * 30}`; // 30 days
+
+        // Call the setup-frappe-cookies API to ensure all cookies are properly set
+        await fetch("/api/setup-frappe-cookies", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify({
+            sid: session.user.sid,
+            hasProfile: true,
+            profileData: result.profile
+          }),
+        });
+
+        toast.success("Profile created successfully!");
+
+        toast.success("Profile created successfully! Redirecting to dashboard...");
+
+        // Add a small delay to ensure cookies are set before redirecting
+        setTimeout(() => {
+
+          window.location.href = "/dashboard";
+        }, 500);
+      } catch (error) {
+        console.error("Profile creation error:", error);
+        setError(error.message || "Failed to create profile. Please try again.");
+        toast.error(error.message || "Failed to create profile");
+      } finally {
+        setSubmitData(false);
+        setLoading(false);
       }
-
-      toast.success("Profile created successfully!");
-      // await signIn("credentials", {
-      //   email: session?.user?.email,
-      //   redirect: false,
-      // });
-
-      // router.push("/dashboard");
-    } catch (error) {
-      console.error("Profile creation error:", error);
-      // setError(error.message || "Failed to create profile. Please try again.");
-      toast.error(error.message || "Failed to create profile");
-    } finally {
-      setSubmitData(false);
-      setLoading(false);
-    }}
+    }
   };
 
   if (status === "loading") {
@@ -529,25 +578,23 @@ if(SubmitData){
                 const StepIcon = step.icon;
                 const isActive = currentStep === step.id;
                 const isCompleted = currentStep > step.id;
-                
+
                 return (
                   <div key={step.id} className="flex items-center">
                     <div
-                      className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
-                        isCompleted
+                      className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${isCompleted
                           ? "bg-green-500 border-green-500 text-white"
                           : isActive
-                          ? "bg-blue-500 border-blue-500 text-white"
-                          : "bg-gray-200 border-gray-300 text-gray-500"
-                      }`}
+                            ? "bg-blue-500 border-blue-500 text-white"
+                            : "bg-gray-200 border-gray-300 text-gray-500"
+                        }`}
                     >
                       <StepIcon className="w-5 h-5" />
                     </div>
                     <div className="ml-3 hidden sm:block">
                       <p
-                        className={`text-sm font-medium ${
-                          isActive ? "text-blue-600" : "text-gray-500"
-                        }`}
+                        className={`text-sm font-medium ${isActive ? "text-blue-600" : "text-gray-500"
+                          }`}
                       >
                         {step.title}
                       </p>
@@ -601,7 +648,7 @@ if(SubmitData){
                 <Button
                   type="submit"
                   disabled={loading}
-                  onClick={()=>setSubmitData(true)}
+                  onClick={() => setSubmitData(true)}
                   className="flex items-center"
                 >
                   {loading ? (
