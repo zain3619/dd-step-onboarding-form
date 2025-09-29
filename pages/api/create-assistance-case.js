@@ -15,25 +15,32 @@ export default async function handler(req, res) {
     }
 
     // Access request body directly
-    const { profileName } = req.body;
+    const { profileName, caseTitle, caseReason, caseSummary, caseStatus, selectedService, attachments } = req.body;
 
     if (!profileName) {
       return res.status(400).json({ success: false, error: 'Profile name is required' });
     }
-
+  const clientData = {
+      client_profile: profileName,
+      case_title: caseTitle,
+      reason: caseReason,
+      case_summary: caseSummary,
+      case_status: caseStatus,
+      selected_service: selectedService,
+      note: '',
+      message: '',
+      attachments: attachments,
+    };
     // Fetch client assistance cases from Frappe API
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_FRAPPE_URL}/api/method/customer-assistance-requests?fields=["*"]&filters=[["client_profile","=","${profileName}"]]&order_by=creation desc`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Cookie: `sid=${sid};`,
-        },
-        credentials: 'include',
-      }
-    );
+    const response = await fetch(`${process.env.NEXT_PUBLIC_FRAPPE_URL}/api/resource/Assistance Requests`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Cookie: `sid=${sid};`,
+      },
+      body: JSON.stringify(clientData),
+    });
 
     const data = await response.json();
     console.log('Frappe Response Data:', data);
@@ -49,7 +56,7 @@ export default async function handler(req, res) {
     // Return the assistance cases data
     return res.status(200).json({
       success: true,
-      cases: data.data || [],
+      cases: data,
     });
   } catch (error) {
     console.error('Fetch assistance cases error:', error);
