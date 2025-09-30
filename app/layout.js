@@ -5,9 +5,14 @@ import ProfileCookieProvider from "@/components/providers/profile-cookie-provide
 import { LanguageProvider } from "@/contexts/LanguageContext"
 
 export const metadata = {
-  title: "Frappe Auth Next",
+  title: "Digital District",
   description: "Next.js app with Frappe authentication",
-    generator: 'v0.app'
+    generator: 'v0.app',
+     icons: {
+    icon: "/images/fav_icons.png",   // default favicon
+    shortcut: "/images/fav_icons.png",
+    apple: "/images/fav_icons.png", 
+  },
 }
 
 export default function RootLayout({ children }) {
