@@ -44,17 +44,17 @@ export default async function handler(req, res) {
     const data = await response.json()
     console.log("📋 Profile check response:", JSON.stringify(data, null, 2))
 
-    if (response.ok && data.data && data.data.length > 0) {
+    if ( data.data ) {
       return res.status(200).json({
         success: true,
         hasProfile: true,
-        profile: data.data[0],
+        profile: data.data,
       })
     } else {
       return res.status(200).json({
         success: true,
-        hasProfile: false,
-        profile: null,
+        hasProfile: true,
+        profile: data?.data,
       })
     }
   } catch (error) {

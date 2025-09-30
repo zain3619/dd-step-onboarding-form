@@ -583,10 +583,10 @@ export default function CreateProfilePage() {
                   <div key={step.id} className="flex items-center">
                     <div
                       className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${isCompleted
-                          ? "bg-green-500 border-green-500 text-white"
-                          : isActive
-                            ? "bg-blue-500 border-blue-500 text-white"
-                            : "bg-gray-200 border-gray-300 text-gray-500"
+                        ? "bg-green-500 border-green-500 text-white"
+                        : isActive
+                          ? "bg-blue-500 border-blue-500 text-white"
+                          : "bg-gray-200 border-gray-300 text-gray-500"
                         }`}
                     >
                       <StepIcon className="w-5 h-5" />
@@ -641,7 +641,7 @@ export default function CreateProfilePage() {
                   onClick={handleNext}
                   className="flex items-center"
                 >
-                  Next {currentStep}
+                  Next
                   <ChevronRight className="w-4 h-4 ml-2" />
                 </Button>
               ) : (
