@@ -17,15 +17,22 @@ export default function StoreProvider({ children }) {
     setLoading(false)
 
     if (status === "authenticated" && session?.user) {
-      // First check if the user has a profile in the session
-      if (session.user.hasProfile && session.user.profile) {
-        // Update profile first to ensure it's set correctly
-        useUserStore.getState().setProfile(session.user.profile)
+      // Merge session data with existing store state to avoid losing profile info
+      const storeState = useUserStore.getState()
+      const finalUserData = {
+        ...session.user,
+        hasProfile: session.user.hasProfile || storeState.hasProfile || !!session.user.profile,
+        profile: session.user.profile || storeState.profile || null,
       }
-      
+
+      if (finalUserData.hasProfile && finalUserData.profile) {
+        // Update profile first to ensure it's set correctly
+        useUserStore.getState().setProfile(finalUserData.profile)
+      }
+
       // Then update the complete user data
-      setUser(session.user)
-      
+      setUser(finalUserData)
+
       // Log the current state to verify it's correctly set
       const currentState = useUserStore.getState()
       console.log('Store state after session update:', {

@@ -30,7 +30,7 @@ const STEPS = [
 ];
 
 export default function CreateProfilePage() {
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -242,6 +242,9 @@ export default function CreateProfilePage() {
         // Then update the user store with the complete user data
         useUserStore.getState().setUser(updatedUser);
 
+        // Also update NextAuth session token to reflect the new profile
+        await update({ user: updatedUser })
+
         // Force localStorage update by accessing the store state
         const currentState = useUserStore.getState();
         console.log('Updated store state after profile creation:', {
@@ -276,7 +279,7 @@ export default function CreateProfilePage() {
         setTimeout(() => {
 
           window.location.href = "/dashboard";
-        }, 500);
+        }, 300);
       } catch (error) {
         console.error("Profile creation error:", error);
         setError(error.message || "Failed to create profile. Please try again.");

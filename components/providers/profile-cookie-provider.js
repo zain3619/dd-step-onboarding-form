@@ -20,18 +20,19 @@ export default function ProfileCookieProvider({ children }) {
         if (profileCookie) {
           const profileData = JSON.parse(decodeURIComponent(profileCookie.split('=')[1]))
           
-          // Update the user object with profile data
+          // Merge with existing store state
+          const storeState = useUserStore.getState()
           const updatedUser = {
             ...session.user,
             hasProfile: true,
-            profile: profileData
+            profile: profileData || storeState.profile || null,
           }
           
           // Update the store
-          setProfile(profileData)
+          setProfile(updatedUser.profile)
           useUserStore.getState().setUser(updatedUser)
           
-          console.log("Retrieved and set profile from cookie:", profileData)
+          console.log("Retrieved and set profile from cookie:", updatedUser.profile)
         }
       } catch (error) {
         console.error("Error parsing profile cookie:", error)

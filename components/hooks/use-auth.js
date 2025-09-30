@@ -5,7 +5,7 @@ import { useUserStore } from "@/lib/store"
 import { useRouter } from "next/navigation"
 
 export function useAuth() {
-  const { data: session, status } = useSession()
+  const { data: session, status, update } = useSession()
   const router = useRouter()
   const {
     user,
@@ -21,6 +21,65 @@ export function useAuth() {
   } = useUserStore()
 
   const loading = status === "loading" || storeLoading
+
+  // After authentication, ensure profile status is checked and store/cookies/localStorage updated
+  // This covers cases where session has no profile yet, and ensures redirection accordingly
+  useEffect(() => {
+    const runPostLoginProfileCheck = async () => {
+      if (status === "authenticated" && session?.user) {
+        try {
+          const res = await fetch("/api/refresh-profile", { method: "POST", headers: { "Content-Type": "application/json" } })
+          const data = await res.json()
+
+          const hasProfileValue = !!data?.hasProfile
+          const profileValue = data?.profile || null
+
+          // Update local store
+          if (hasProfileValue && profileValue) {
+            useUserStore.getState().setProfile(profileValue)
+          }
+          useUserStore.getState().setUser({
+            ...session.user,
+            hasProfile: hasProfileValue,
+            profile: profileValue,
+          })
+
+          // Sync cookies for middleware and cross-tab
+          document.cookie = `hasProfile=${hasProfileValue ? 'true' : 'false'}; path=/; SameSite=Lax`
+          if (profileValue) {
+            document.cookie = `profileData=${encodeURIComponent(JSON.stringify(profileValue))}; path=/; SameSite=Lax`
+          }
+
+          // Persist in localStorage via Zustand persist automatically
+          // Also update NextAuth session token so session reflects latest profile
+          await update({
+            user: {
+              ...session.user,
+              hasProfile: hasProfileValue,
+              profile: profileValue,
+            }
+          })
+
+          // Redirect based on profile status
+          if (hasProfileValue) {
+            router.replace("/dashboard")
+          } else {
+            router.replace("/create-profile")
+          }
+        } catch (e) {
+          console.error("Post-login profile check failed:", e)
+          // Fallback redirect using existing state
+          if (session?.user?.hasProfile) {
+            router.replace("/dashboard")
+          } else {
+            router.replace("/create-profile")
+          }
+        }
+      }
+    }
+
+    runPostLoginProfileCheck()
+  }, [status, session, update])
 
   const login = async (provider, credentials) => {
     try {
