@@ -18,6 +18,7 @@ export default function SignUp() {
     phone: "",
     password: "",
   })
+
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
@@ -148,10 +149,11 @@ export default function SignUp() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email (Optional)</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   name="email"
+                  required
                   type="email"
                   value={formData.email}
                   onChange={handleInputChange}
@@ -160,11 +162,12 @@ export default function SignUp() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number (Optional)</Label>
+                <Label htmlFor="phone">Phone Number</Label>
                 <Input
                   id="phone"
                   name="phone"
                   type="tel"
+                  required
                   value={formData.phone}
                   onChange={handleInputChange}
                   placeholder="09XXXXXXXXX"
