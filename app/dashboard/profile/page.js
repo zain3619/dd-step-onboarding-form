@@ -226,8 +226,16 @@ console.log("profileDataToSend",profileDataToSend);
             }),
           });
           
-          // We don't force update the session to avoid page refresh
-          // The Zustand store already has the updated profile data
+          // Update NextAuth session with new profile to keep session.user in sync
+          await update({
+            user: {
+              ...session.user,
+              hasProfile: true,
+              profile: data.profile,
+            }
+          });
+          
+          // Session updated; store and cookies already reflect the latest profile
         }
         
         setTimeout(() => setSuccess(false), 3000);
