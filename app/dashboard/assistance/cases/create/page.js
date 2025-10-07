@@ -189,12 +189,7 @@ export default function CreateCasePage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{t(`${error}`)}</AlertDescription>
-              </Alert>
-            )}
+           
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
@@ -285,7 +280,12 @@ export default function CreateCasePage() {
                 </div>
               </div>
             )}
-
+         {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{t(`${error}`)}</AlertDescription>
+              </Alert>
+            )}
             <div className="flex gap-4 flex justify-end itmes-center pt-6">
               <Button
                 type="button"
