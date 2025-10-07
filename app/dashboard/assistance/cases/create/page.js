@@ -133,7 +133,15 @@ export default function CreateCasePage() {
       }
     } catch (error) {
       console.error('Case creation error:', error);
-      setError(error.message);
+      if (
+        error == "Error: frappe.exceptions.ValidationError: You cannot create a new Assistance Request because your last request is not Resolved. Current status: Open"
+      ) {
+        setError("You cannot create a new Assistance Request because your last request is not Resolved. Current status: Open");
+
+      } else {
+        setError(error);
+      }
+
     } finally {
       setLoading(false);
     }
