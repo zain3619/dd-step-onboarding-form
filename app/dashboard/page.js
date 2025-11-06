@@ -24,11 +24,13 @@ import { useEffect, useState } from "react"
 import { useUserStore } from '@/lib/store';
 import Link from "next/link"
 import AllCasesTable from "@/components/AllCasesTable"
+import CreateCasePage from "./assistance/cases/create/page"
 export default function DashboardPage() {
   const { data: session } = useSession()
   const { language } = useLanguage()
   const [greeting, setGreeting] = useState('');
   const [timeIcon, setTimeIcon] = useState(Sun);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
  const userData = useUserStore();
   // Get display name from profile or user data
   const displayName = userData.profile?.full_name ;
@@ -209,7 +211,7 @@ const profile  = userData.profile;
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <Link href="/dashboard/assistance/cases/create" className="group">
+            <div onClick={() => setIsDialogOpen(true)} className="group">
               <div className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-xl p-6 text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-10 translate-x-10"></div>
                 <div className="relative ">
@@ -223,7 +225,7 @@ const profile  = userData.profile;
                   <p className="text-blue-100 text-sm">{t('startNewRequest')}</p>
                 </div>
               </div>
-            </Link>
+            </div>
             <Link href="/dashboard/assistance" className="group">
               <div className="relative overflow-hidden bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 rounded-xl p-6 text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-10 translate-x-10"></div>
@@ -254,7 +256,8 @@ const profile  = userData.profile;
       {/* Demo: Global Profile Data Access */}
       {/* <UserProfileDisplay /> */}
     </div>
-
+    <CreateCasePage isDialogOpen={isDialogOpen} setIsDialogOpen={setIsDialogOpen} />
+      
        
 
     </>

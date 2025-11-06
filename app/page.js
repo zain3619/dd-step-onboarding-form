@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import LanguageSelectorDropdown from "@/components/LanguageSelectorDropdown"
 import OrganizationInfo from '@/components/OrganizationInfo';
@@ -395,6 +394,7 @@ export default function LandingPage() {
         </div>
       </section> */}
   {/* Legislative Priorities Section */}
+  
         <section className="my-20 pt-16 bg-[#3056D3] text-white relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Statistics Cards as Tabs */}

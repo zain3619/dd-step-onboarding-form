@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Plus, Loader2, Calendar, Clock, AlertCircle, CheckCircle, FileText, Eye } from 'lucide-react';
 import { useUserStore } from '@/lib/store';
 import { t } from '@/lib/translations';
+import CreateCasePage from './cases/create/page';
 
 export default function AssistancePage() {
   const [loading, setLoading] = useState(true);
   const [cases, setCases] = useState([]);
   const [casesLoading, setCasesLoading] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const userData = useUserStore();
   const displayName = userData.profile?.full_name;
   const userEmail = userData.profile?.user_email;
@@ -84,12 +86,12 @@ export default function AssistancePage() {
           {t('manageAssistanceRequests')}
         </p></div>
 
-          <Link href="assistance/cases/create">
-            <Button className="w-full sm:w-auto">
+
+            <Button onClick={() => setIsDialogOpen(true)} className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               {t('createNewCase')}
             </Button>
-          </Link>
+        
         </div>
       
       </div>
@@ -111,12 +113,12 @@ export default function AssistancePage() {
               <p className="text-sm sm:text-base text-gray-600 text-center mb-4">
                 {t('noCasesFoundDescription')}
               </p>
-              <Link href="/dashboard/assistance/cases/create">
-                <Button className="w-full sm:w-auto">
+            
+                <Button onClick={() => setIsDialogOpen(true)} className="w-full sm:w-auto">
                   <Plus className="mr-2 h-4 w-4" />
                   {t('createYourFirstCase')}
                 </Button>
-              </Link>
+              
             </CardContent>
           </Card>
         ) : (
@@ -184,6 +186,7 @@ export default function AssistancePage() {
           </div>
         )}
       </div>
+      <CreateCasePage isDialogOpen={isDialogOpen} setIsDialogOpen={setIsDialogOpen} />
     </div>
   );
 }

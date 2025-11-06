@@ -1,0 +1,3036 @@
+[
+  {
+    "tract_id": 1,
+    "acreage": 4.01,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "1\n4.01",
+    "bbox": [
+      690,
+      870,
+      750,
+      910
+    ],
+    "centroid": [
+      720,
+      890
+    ],
+    "polygon": [
+      [
+        690,
+        870
+      ],
+      [
+        750,
+        870
+      ],
+      [
+        750,
+        910
+      ],
+      [
+        690,
+        910
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 2,
+    "acreage": 5.25,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "2\n5.25",
+    "bbox": [
+      640,
+      820,
+      700,
+      860
+    ],
+    "centroid": [
+      670,
+      840
+    ],
+    "polygon": [
+      [
+        640,
+        820
+      ],
+      [
+        700,
+        820
+      ],
+      [
+        700,
+        860
+      ],
+      [
+        640,
+        860
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 3,
+    "acreage": 4.99,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "3\n4.99",
+    "bbox": [
+      590,
+      770,
+      650,
+      810
+    ],
+    "centroid": [
+      620,
+      790
+    ],
+    "polygon": [
+      [
+        590,
+        770
+      ],
+      [
+        650,
+        770
+      ],
+      [
+        650,
+        810
+      ],
+      [
+        590,
+        810
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 4,
+    "acreage": 5.01,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "4\n5.01",
+    "bbox": [
+      540,
+      720,
+      600,
+      760
+    ],
+    "centroid": [
+      570,
+      740
+    ],
+    "polygon": [
+      [
+        540,
+        720
+      ],
+      [
+        600,
+        720
+      ],
+      [
+        600,
+        760
+      ],
+      [
+        540,
+        760
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 5,
+    "acreage": 5.06,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "5\n5.06",
+    "bbox": [
+      490,
+      670,
+      550,
+      710
+    ],
+    "centroid": [
+      520,
+      690
+    ],
+    "polygon": [
+      [
+        490,
+        670
+      ],
+      [
+        550,
+        670
+      ],
+      [
+        550,
+        710
+      ],
+      [
+        490,
+        710
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 6,
+    "acreage": 5.77,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "6\n5.77",
+    "bbox": [
+      440,
+      620,
+      500,
+      660
+    ],
+    "centroid": [
+      470,
+      640
+    ],
+    "polygon": [
+      [
+        440,
+        620
+      ],
+      [
+        500,
+        620
+      ],
+      [
+        500,
+        660
+      ],
+      [
+        440,
+        660
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 7,
+    "acreage": 5.21,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "7\n5.21",
+    "bbox": [
+      390,
+      570,
+      450,
+      610
+    ],
+    "centroid": [
+      420,
+      590
+    ],
+    "polygon": [
+      [
+        390,
+        570
+      ],
+      [
+        450,
+        570
+      ],
+      [
+        450,
+        610
+      ],
+      [
+        390,
+        610
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 8,
+    "acreage": 5.01,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "8\n5.01",
+    "bbox": [
+      340,
+      520,
+      400,
+      560
+    ],
+    "centroid": [
+      370,
+      540
+    ],
+    "polygon": [
+      [
+        340,
+        520
+      ],
+      [
+        400,
+        520
+      ],
+      [
+        400,
+        560
+      ],
+      [
+        340,
+        560
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 9,
+    "acreage": 5.54,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "9\n5.54",
+    "bbox": [
+      290,
+      470,
+      350,
+      510
+    ],
+    "centroid": [
+      320,
+      490
+    ],
+    "polygon": [
+      [
+        290,
+        470
+      ],
+      [
+        350,
+        470
+      ],
+      [
+        350,
+        510
+      ],
+      [
+        290,
+        510
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 10,
+    "acreage": 5.06,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "10\n5.06",
+    "bbox": [
+      240,
+      420,
+      300,
+      460
+    ],
+    "centroid": [
+      270,
+      440
+    ],
+    "polygon": [
+      [
+        240,
+        420
+      ],
+      [
+        300,
+        420
+      ],
+      [
+        300,
+        460
+      ],
+      [
+        240,
+        460
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 11,
+    "acreage": 5.25,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "11\n5.25",
+    "bbox": [
+      190,
+      370,
+      250,
+      410
+    ],
+    "centroid": [
+      220,
+      390
+    ],
+    "polygon": [
+      [
+        190,
+        370
+      ],
+      [
+        250,
+        370
+      ],
+      [
+        250,
+        410
+      ],
+      [
+        190,
+        410
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 12,
+    "acreage": 5.26,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "12\n5.26",
+    "bbox": [
+      140,
+      320,
+      200,
+      360
+    ],
+    "centroid": [
+      170,
+      340
+    ],
+    "polygon": [
+      [
+        140,
+        320
+      ],
+      [
+        200,
+        320
+      ],
+      [
+        200,
+        360
+      ],
+      [
+        140,
+        360
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 13,
+    "acreage": 5.26,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "13\n5.26",
+    "bbox": [
+      90,
+      270,
+      150,
+      310
+    ],
+    "centroid": [
+      120,
+      290
+    ],
+    "polygon": [
+      [
+        90,
+        270
+      ],
+      [
+        150,
+        270
+      ],
+      [
+        150,
+        310
+      ],
+      [
+        90,
+        310
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 14,
+    "acreage": 5.26,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "14\n5.26",
+    "bbox": [
+      40,
+      220,
+      100,
+      260
+    ],
+    "centroid": [
+      70,
+      240
+    ],
+    "polygon": [
+      [
+        40,
+        220
+      ],
+      [
+        100,
+        220
+      ],
+      [
+        100,
+        260
+      ],
+      [
+        40,
+        260
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 15,
+    "acreage": 5.54,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "15\n5.54",
+    "bbox": [
+      10,
+      170,
+      70,
+      210
+    ],
+    "centroid": [
+      40,
+      190
+    ],
+    "polygon": [
+      [
+        10,
+        170
+      ],
+      [
+        70,
+        170
+      ],
+      [
+        70,
+        210
+      ],
+      [
+        10,
+        210
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 16,
+    "acreage": 5.77,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "16\n5.77",
+    "bbox": [
+      10,
+      120,
+      70,
+      160
+    ],
+    "centroid": [
+      40,
+      140
+    ],
+    "polygon": [
+      [
+        10,
+        120
+      ],
+      [
+        70,
+        120
+      ],
+      [
+        70,
+        160
+      ],
+      [
+        10,
+        160
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 17,
+    "acreage": 5.21,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "17\n5.21",
+    "bbox": [
+      10,
+      70,
+      70,
+      110
+    ],
+    "centroid": [
+      40,
+      90
+    ],
+    "polygon": [
+      [
+        10,
+        70
+      ],
+      [
+        70,
+        70
+      ],
+      [
+        70,
+        110
+      ],
+      [
+        10,
+        110
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 18,
+    "acreage": 5.01,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "18\n5.01",
+    "bbox": [
+      10,
+      20,
+      70,
+      60
+    ],
+    "centroid": [
+      40,
+      40
+    ],
+    "polygon": [
+      [
+        10,
+        20
+      ],
+      [
+        70,
+        20
+      ],
+      [
+        70,
+        60
+      ],
+      [
+        10,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 19,
+    "acreage": 5.77,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "19\n5.77",
+    "bbox": [
+      60,
+      20,
+      120,
+      60
+    ],
+    "centroid": [
+      90,
+      40
+    ],
+    "polygon": [
+      [
+        60,
+        20
+      ],
+      [
+        120,
+        20
+      ],
+      [
+        120,
+        60
+      ],
+      [
+        60,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 20,
+    "acreage": 6.21,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "20\n6.21",
+    "bbox": [
+      110,
+      20,
+      170,
+      60
+    ],
+    "centroid": [
+      140,
+      40
+    ],
+    "polygon": [
+      [
+        110,
+        20
+      ],
+      [
+        170,
+        20
+      ],
+      [
+        170,
+        60
+      ],
+      [
+        110,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 21,
+    "acreage": 5.59,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "21\n5.59",
+    "bbox": [
+      160,
+      20,
+      220,
+      60
+    ],
+    "centroid": [
+      190,
+      40
+    ],
+    "polygon": [
+      [
+        160,
+        20
+      ],
+      [
+        220,
+        20
+      ],
+      [
+        220,
+        60
+      ],
+      [
+        160,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 22,
+    "acreage": 5.25,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "22\n5.25",
+    "bbox": [
+      210,
+      20,
+      270,
+      60
+    ],
+    "centroid": [
+      240,
+      40
+    ],
+    "polygon": [
+      [
+        210,
+        20
+      ],
+      [
+        270,
+        20
+      ],
+      [
+        270,
+        60
+      ],
+      [
+        210,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 23,
+    "acreage": 6.04,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "23\n6.04",
+    "bbox": [
+      260,
+      20,
+      320,
+      60
+    ],
+    "centroid": [
+      290,
+      40
+    ],
+    "polygon": [
+      [
+        260,
+        20
+      ],
+      [
+        320,
+        20
+      ],
+      [
+        320,
+        60
+      ],
+      [
+        260,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 24,
+    "acreage": 5.09,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "24\n5.09",
+    "bbox": [
+      310,
+      20,
+      370,
+      60
+    ],
+    "centroid": [
+      340,
+      40
+    ],
+    "polygon": [
+      [
+        310,
+        20
+      ],
+      [
+        370,
+        20
+      ],
+      [
+        370,
+        60
+      ],
+      [
+        310,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 25,
+    "acreage": 6.22,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "25\n6.22",
+    "bbox": [
+      360,
+      20,
+      420,
+      60
+    ],
+    "centroid": [
+      390,
+      40
+    ],
+    "polygon": [
+      [
+        360,
+        20
+      ],
+      [
+        420,
+        20
+      ],
+      [
+        420,
+        60
+      ],
+      [
+        360,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 26,
+    "acreage": 6.97,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "26\n6.97",
+    "bbox": [
+      410,
+      20,
+      470,
+      60
+    ],
+    "centroid": [
+      440,
+      40
+    ],
+    "polygon": [
+      [
+        410,
+        20
+      ],
+      [
+        470,
+        20
+      ],
+      [
+        470,
+        60
+      ],
+      [
+        410,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 27,
+    "acreage": 6.21,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "27\n6.21",
+    "bbox": [
+      460,
+      20,
+      520,
+      60
+    ],
+    "centroid": [
+      490,
+      40
+    ],
+    "polygon": [
+      [
+        460,
+        20
+      ],
+      [
+        520,
+        20
+      ],
+      [
+        520,
+        60
+      ],
+      [
+        460,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 28,
+    "acreage": 5.79,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "28\n5.79",
+    "bbox": [
+      510,
+      20,
+      570,
+      60
+    ],
+    "centroid": [
+      540,
+      40
+    ],
+    "polygon": [
+      [
+        510,
+        20
+      ],
+      [
+        570,
+        20
+      ],
+      [
+        570,
+        60
+      ],
+      [
+        510,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 29,
+    "acreage": 5.42,
+    "pond": 0,
+    "stream": 0,
+    "raw_text": "29\n5.42",
+    "bbox": [
+      560,
+      20,
+      620,
+      60
+    ],
+    "centroid": [
+      590,
+      40
+    ],
+    "polygon": [
+      [
+        560,
+        20
+      ],
+      [
+        620,
+        20
+      ],
+      [
+        620,
+        60
+      ],
+      [
+        560,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 30,
+    "acreage": 6.58,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "30\n6.58",
+    "bbox": [
+      610,
+      20,
+      670,
+      60
+    ],
+    "centroid": [
+      640,
+      40
+    ],
+    "polygon": [
+      [
+        610,
+        20
+      ],
+      [
+        670,
+        20
+      ],
+      [
+        670,
+        60
+      ],
+      [
+        610,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 31,
+    "acreage": 6.48,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "31\n6.48",
+    "bbox": [
+      660,
+      20,
+      720,
+      60
+    ],
+    "centroid": [
+      690,
+      40
+    ],
+    "polygon": [
+      [
+        660,
+        20
+      ],
+      [
+        720,
+        20
+      ],
+      [
+        720,
+        60
+      ],
+      [
+        660,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 32,
+    "acreage": 6.92,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "32\n6.92",
+    "bbox": [
+      710,
+      20,
+      770,
+      60
+    ],
+    "centroid": [
+      740,
+      40
+    ],
+    "polygon": [
+      [
+        710,
+        20
+      ],
+      [
+        770,
+        20
+      ],
+      [
+        770,
+        60
+      ],
+      [
+        710,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 33,
+    "acreage": 6.21,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "33\n6.21",
+    "bbox": [
+      760,
+      20,
+      820,
+      60
+    ],
+    "centroid": [
+      790,
+      40
+    ],
+    "polygon": [
+      [
+        760,
+        20
+      ],
+      [
+        820,
+        20
+      ],
+      [
+        820,
+        60
+      ],
+      [
+        760,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 34,
+    "acreage": 6.21,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "34\n6.21",
+    "bbox": [
+      810,
+      20,
+      870,
+      60
+    ],
+    "centroid": [
+      840,
+      40
+    ],
+    "polygon": [
+      [
+        810,
+        20
+      ],
+      [
+        870,
+        20
+      ],
+      [
+        870,
+        60
+      ],
+      [
+        810,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 35,
+    "acreage": 7.15,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "35\n7.15",
+    "bbox": [
+      860,
+      20,
+      920,
+      60
+    ],
+    "centroid": [
+      890,
+      40
+    ],
+    "polygon": [
+      [
+        860,
+        20
+      ],
+      [
+        920,
+        20
+      ],
+      [
+        920,
+        60
+      ],
+      [
+        860,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 36,
+    "acreage": 8.52,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "36\n8.52",
+    "bbox": [
+      910,
+      20,
+      970,
+      60
+    ],
+    "centroid": [
+      940,
+      40
+    ],
+    "polygon": [
+      [
+        910,
+        20
+      ],
+      [
+        970,
+        20
+      ],
+      [
+        970,
+        60
+      ],
+      [
+        910,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 37,
+    "acreage": 5.44,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "37\n5.44",
+    "bbox": [
+      960,
+      20,
+      1020,
+      60
+    ],
+    "centroid": [
+      990,
+      40
+    ],
+    "polygon": [
+      [
+        960,
+        20
+      ],
+      [
+        1020,
+        20
+      ],
+      [
+        1020,
+        60
+      ],
+      [
+        960,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 38,
+    "acreage": 6.88,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "38\n6.88",
+    "bbox": [
+      1010,
+      20,
+      1070,
+      60
+    ],
+    "centroid": [
+      1040,
+      40
+    ],
+    "polygon": [
+      [
+        1010,
+        20
+      ],
+      [
+        1070,
+        20
+      ],
+      [
+        1070,
+        60
+      ],
+      [
+        1010,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 39,
+    "acreage": 7.49,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "39\n7.49",
+    "bbox": [
+      1060,
+      20,
+      1120,
+      60
+    ],
+    "centroid": [
+      1090,
+      40
+    ],
+    "polygon": [
+      [
+        1060,
+        20
+      ],
+      [
+        1120,
+        20
+      ],
+      [
+        1120,
+        60
+      ],
+      [
+        1060,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 40,
+    "acreage": 5.61,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "40\n5.61",
+    "bbox": [
+      1110,
+      20,
+      1170,
+      60
+    ],
+    "centroid": [
+      1140,
+      40
+    ],
+    "polygon": [
+      [
+        1110,
+        20
+      ],
+      [
+        1170,
+        20
+      ],
+      [
+        1170,
+        60
+      ],
+      [
+        1110,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 41,
+    "acreage": 6.22,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "41\n6.22",
+    "bbox": [
+      1160,
+      20,
+      1220,
+      60
+    ],
+    "centroid": [
+      1190,
+      40
+    ],
+    "polygon": [
+      [
+        1160,
+        20
+      ],
+      [
+        1220,
+        20
+      ],
+      [
+        1220,
+        60
+      ],
+      [
+        1160,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 42,
+    "acreage": 6.97,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "42\n6.97",
+    "bbox": [
+      1210,
+      20,
+      1270,
+      60
+    ],
+    "centroid": [
+      1240,
+      40
+    ],
+    "polygon": [
+      [
+        1210,
+        20
+      ],
+      [
+        1270,
+        20
+      ],
+      [
+        1270,
+        60
+      ],
+      [
+        1210,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 43,
+    "acreage": 8.29,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "43\n8.29",
+    "bbox": [
+      1260,
+      20,
+      1320,
+      60
+    ],
+    "centroid": [
+      1290,
+      40
+    ],
+    "polygon": [
+      [
+        1260,
+        20
+      ],
+      [
+        1320,
+        20
+      ],
+      [
+        1320,
+        60
+      ],
+      [
+        1260,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 44,
+    "acreage": 6.44,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "44\n6.44",
+    "bbox": [
+      1310,
+      20,
+      1370,
+      60
+    ],
+    "centroid": [
+      1340,
+      40
+    ],
+    "polygon": [
+      [
+        1310,
+        20
+      ],
+      [
+        1370,
+        20
+      ],
+      [
+        1370,
+        60
+      ],
+      [
+        1310,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 45,
+    "acreage": 5.79,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "45\n5.79",
+    "bbox": [
+      1360,
+      20,
+      1420,
+      60
+    ],
+    "centroid": [
+      1390,
+      40
+    ],
+    "polygon": [
+      [
+        1360,
+        20
+      ],
+      [
+        1420,
+        20
+      ],
+      [
+        1420,
+        60
+      ],
+      [
+        1360,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 46,
+    "acreage": 5.79,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "46\n5.79",
+    "bbox": [
+      1410,
+      20,
+      1470,
+      60
+    ],
+    "centroid": [
+      1440,
+      40
+    ],
+    "polygon": [
+      [
+        1410,
+        20
+      ],
+      [
+        1470,
+        20
+      ],
+      [
+        1470,
+        60
+      ],
+      [
+        1410,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 47,
+    "acreage": 7.19,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "47\n7.19",
+    "bbox": [
+      1460,
+      20,
+      1520,
+      60
+    ],
+    "centroid": [
+      1490,
+      40
+    ],
+    "polygon": [
+      [
+        1460,
+        20
+      ],
+      [
+        1520,
+        20
+      ],
+      [
+        1520,
+        60
+      ],
+      [
+        1460,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 48,
+    "acreage": 8.49,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "48\n8.49",
+    "bbox": [
+      1510,
+      20,
+      1570,
+      60
+    ],
+    "centroid": [
+      1540,
+      40
+    ],
+    "polygon": [
+      [
+        1510,
+        20
+      ],
+      [
+        1570,
+        20
+      ],
+      [
+        1570,
+        60
+      ],
+      [
+        1510,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 49,
+    "acreage": 7.37,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "49\n7.37",
+    "bbox": [
+      1560,
+      20,
+      1620,
+      60
+    ],
+    "centroid": [
+      1590,
+      40
+    ],
+    "polygon": [
+      [
+        1560,
+        20
+      ],
+      [
+        1620,
+        20
+      ],
+      [
+        1620,
+        60
+      ],
+      [
+        1560,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 50,
+    "acreage": 6.92,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "50\n6.92",
+    "bbox": [
+      1610,
+      20,
+      1670,
+      60
+    ],
+    "centroid": [
+      1640,
+      40
+    ],
+    "polygon": [
+      [
+        1610,
+        20
+      ],
+      [
+        1670,
+        20
+      ],
+      [
+        1670,
+        60
+      ],
+      [
+        1610,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 51,
+    "acreage": 6.92,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "51\n6.92",
+    "bbox": [
+      1660,
+      20,
+      1720,
+      60
+    ],
+    "centroid": [
+      1690,
+      40
+    ],
+    "polygon": [
+      [
+        1660,
+        20
+      ],
+      [
+        1720,
+        20
+      ],
+      [
+        1720,
+        60
+      ],
+      [
+        1660,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 52,
+    "acreage": 6.72,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "52\n6.72",
+    "bbox": [
+      1710,
+      20,
+      1770,
+      60
+    ],
+    "centroid": [
+      1740,
+      40
+    ],
+    "polygon": [
+      [
+        1710,
+        20
+      ],
+      [
+        1770,
+        20
+      ],
+      [
+        1770,
+        60
+      ],
+      [
+        1710,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 53,
+    "acreage": 6.72,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "53\n6.72",
+    "bbox": [
+      1760,
+      20,
+      1820,
+      60
+    ],
+    "centroid": [
+      1790,
+      40
+    ],
+    "polygon": [
+      [
+        1760,
+        20
+      ],
+      [
+        1820,
+        20
+      ],
+      [
+        1820,
+        60
+      ],
+      [
+        1760,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 54,
+    "acreage": 10.09,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "54\n10.09",
+    "bbox": [
+      1810,
+      20,
+      1870,
+      60
+    ],
+    "centroid": [
+      1840,
+      40
+    ],
+    "polygon": [
+      [
+        1810,
+        20
+      ],
+      [
+        1870,
+        20
+      ],
+      [
+        1870,
+        60
+      ],
+      [
+        1810,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 55,
+    "acreage": 5.61,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "55\n5.61",
+    "bbox": [
+      1860,
+      20,
+      1920,
+      60
+    ],
+    "centroid": [
+      1890,
+      40
+    ],
+    "polygon": [
+      [
+        1860,
+        20
+      ],
+      [
+        1920,
+        20
+      ],
+      [
+        1920,
+        60
+      ],
+      [
+        1860,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 56,
+    "acreage": 4.57,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "56\n4.57",
+    "bbox": [
+      1910,
+      20,
+      1970,
+      60
+    ],
+    "centroid": [
+      1940,
+      40
+    ],
+    "polygon": [
+      [
+        1910,
+        20
+      ],
+      [
+        1970,
+        20
+      ],
+      [
+        1970,
+        60
+      ],
+      [
+        1910,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 57,
+    "acreage": 7.72,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "57\n7.72",
+    "bbox": [
+      1960,
+      20,
+      2020,
+      60
+    ],
+    "centroid": [
+      1990,
+      40
+    ],
+    "polygon": [
+      [
+        1960,
+        20
+      ],
+      [
+        2020,
+        20
+      ],
+      [
+        2020,
+        60
+      ],
+      [
+        1960,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 58,
+    "acreage": 5.13,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "58\n5.13",
+    "bbox": [
+      2010,
+      20,
+      2070,
+      60
+    ],
+    "centroid": [
+      2040,
+      40
+    ],
+    "polygon": [
+      [
+        2010,
+        20
+      ],
+      [
+        2070,
+        20
+      ],
+      [
+        2070,
+        60
+      ],
+      [
+        2010,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 59,
+    "acreage": 5.54,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "59\n5.54",
+    "bbox": [
+      2060,
+      20,
+      2120,
+      60
+    ],
+    "centroid": [
+      2090,
+      40
+    ],
+    "polygon": [
+      [
+        2060,
+        20
+      ],
+      [
+        2120,
+        20
+      ],
+      [
+        2120,
+        60
+      ],
+      [
+        2060,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 60,
+    "acreage": 5.37,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "60\n5.37",
+    "bbox": [
+      2110,
+      20,
+      2170,
+      60
+    ],
+    "centroid": [
+      2140,
+      40
+    ],
+    "polygon": [
+      [
+        2110,
+        20
+      ],
+      [
+        2170,
+        20
+      ],
+      [
+        2170,
+        60
+      ],
+      [
+        2110,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 61,
+    "acreage": 7.51,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "61\n7.51",
+    "bbox": [
+      2160,
+      20,
+      2220,
+      60
+    ],
+    "centroid": [
+      2190,
+      40
+    ],
+    "polygon": [
+      [
+        2160,
+        20
+      ],
+      [
+        2220,
+        20
+      ],
+      [
+        2220,
+        60
+      ],
+      [
+        2160,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 62,
+    "acreage": 9.31,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "62\n9.31",
+    "bbox": [
+      2210,
+      20,
+      2270,
+      60
+    ],
+    "centroid": [
+      2240,
+      40
+    ],
+    "polygon": [
+      [
+        2210,
+        20
+      ],
+      [
+        2270,
+        20
+      ],
+      [
+        2270,
+        60
+      ],
+      [
+        2210,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 63,
+    "acreage": 9.31,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "63\n9.31",
+    "bbox": [
+      2260,
+      20,
+      2320,
+      60
+    ],
+    "centroid": [
+      2290,
+      40
+    ],
+    "polygon": [
+      [
+        2260,
+        20
+      ],
+      [
+        2320,
+        20
+      ],
+      [
+        2320,
+        60
+      ],
+      [
+        2260,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 64,
+    "acreage": 7.51,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "64\n7.51",
+    "bbox": [
+      2310,
+      20,
+      2370,
+      60
+    ],
+    "centroid": [
+      2340,
+      40
+    ],
+    "polygon": [
+      [
+        2310,
+        20
+      ],
+      [
+        2370,
+        20
+      ],
+      [
+        2370,
+        60
+      ],
+      [
+        2310,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 65,
+    "acreage": 8.74,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "65\n8.74",
+    "bbox": [
+      2360,
+      20,
+      2420,
+      60
+    ],
+    "centroid": [
+      2390,
+      40
+    ],
+    "polygon": [
+      [
+        2360,
+        20
+      ],
+      [
+        2420,
+        20
+      ],
+      [
+        2420,
+        60
+      ],
+      [
+        2360,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 66,
+    "acreage": 7.19,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "66\n7.19",
+    "bbox": [
+      2410,
+      20,
+      2470,
+      60
+    ],
+    "centroid": [
+      2440,
+      40
+    ],
+    "polygon": [
+      [
+        2410,
+        20
+      ],
+      [
+        2470,
+        20
+      ],
+      [
+        2470,
+        60
+      ],
+      [
+        2410,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 67,
+    "acreage": 13.91,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "67\n13.91",
+    "bbox": [
+      2460,
+      20,
+      2520,
+      60
+    ],
+    "centroid": [
+      2490,
+      40
+    ],
+    "polygon": [
+      [
+        2460,
+        20
+      ],
+      [
+        2520,
+        20
+      ],
+      [
+        2520,
+        60
+      ],
+      [
+        2460,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 68,
+    "acreage": 5.37,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "68\n5.37",
+    "bbox": [
+      2510,
+      20,
+      2570,
+      60
+    ],
+    "centroid": [
+      2540,
+      40
+    ],
+    "polygon": [
+      [
+        2510,
+        20
+      ],
+      [
+        2570,
+        20
+      ],
+      [
+        2570,
+        60
+      ],
+      [
+        2510,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 69,
+    "acreage": 5.54,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "69\n5.54",
+    "bbox": [
+      2560,
+      20,
+      2620,
+      60
+    ],
+    "centroid": [
+      2590,
+      40
+    ],
+    "polygon": [
+      [
+        2560,
+        20
+      ],
+      [
+        2620,
+        20
+      ],
+      [
+        2620,
+        60
+      ],
+      [
+        2560,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 70,
+    "acreage": 5.79,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "70\n5.79",
+    "bbox": [
+      2610,
+      20,
+      2670,
+      60
+    ],
+    "centroid": [
+      2640,
+      40
+    ],
+    "polygon": [
+      [
+        2610,
+        20
+      ],
+      [
+        2670,
+        20
+      ],
+      [
+        2670,
+        60
+      ],
+      [
+        2610,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 71,
+    "acreage": 16.56,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "71\n16.56",
+    "bbox": [
+      2660,
+      20,
+      2720,
+      60
+    ],
+    "centroid": [
+      2690,
+      40
+    ],
+    "polygon": [
+      [
+        2660,
+        20
+      ],
+      [
+        2720,
+        20
+      ],
+      [
+        2720,
+        60
+      ],
+      [
+        2660,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 72,
+    "acreage": 13.91,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "72\n13.91",
+    "bbox": [
+      2710,
+      20,
+      2770,
+      60
+    ],
+    "centroid": [
+      2740,
+      40
+    ],
+    "polygon": [
+      [
+        2710,
+        20
+      ],
+      [
+        2770,
+        20
+      ],
+      [
+        2770,
+        60
+      ],
+      [
+        2710,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 73,
+    "acreage": 5.95,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "73\n5.95",
+    "bbox": [
+      2760,
+      20,
+      2820,
+      60
+    ],
+    "centroid": [
+      2790,
+      40
+    ],
+    "polygon": [
+      [
+        2760,
+        20
+      ],
+      [
+        2820,
+        20
+      ],
+      [
+        2820,
+        60
+      ],
+      [
+        2760,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 74,
+    "acreage": 7.96,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "74\n7.96",
+    "bbox": [
+      2810,
+      20,
+      2870,
+      60
+    ],
+    "centroid": [
+      2840,
+      40
+    ],
+    "polygon": [
+      [
+        2810,
+        20
+      ],
+      [
+        2870,
+        20
+      ],
+      [
+        2870,
+        60
+      ],
+      [
+        2810,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 75,
+    "acreage": 7.49,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "75\n7.49",
+    "bbox": [
+      2860,
+      20,
+      2920,
+      60
+    ],
+    "centroid": [
+      2890,
+      40
+    ],
+    "polygon": [
+      [
+        2860,
+        20
+      ],
+      [
+        2920,
+        20
+      ],
+      [
+        2920,
+        60
+      ],
+      [
+        2860,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 76,
+    "acreage": 7.49,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "76\n7.49",
+    "bbox": [
+      2910,
+      20,
+      2970,
+      60
+    ],
+    "centroid": [
+      2940,
+      40
+    ],
+    "polygon": [
+      [
+        2910,
+        20
+      ],
+      [
+        2970,
+        20
+      ],
+      [
+        2970,
+        60
+      ],
+      [
+        2910,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 77,
+    "acreage": 17.19,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "77\n17.19",
+    "bbox": [
+      2960,
+      20,
+      3020,
+      60
+    ],
+    "centroid": [
+      2990,
+      40
+    ],
+    "polygon": [
+      [
+        2960,
+        20
+      ],
+      [
+        3020,
+        20
+      ],
+      [
+        3020,
+        60
+      ],
+      [
+        2960,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 78,
+    "acreage": 18.93,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "78\n18.93",
+    "bbox": [
+      3010,
+      20,
+      3070,
+      60
+    ],
+    "centroid": [
+      3040,
+      40
+    ],
+    "polygon": [
+      [
+        3010,
+        20
+      ],
+      [
+        3070,
+        20
+      ],
+      [
+        3070,
+        60
+      ],
+      [
+        3010,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 79,
+    "acreage": 18.02,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "79\n18.02",
+    "bbox": [
+      3060,
+      20,
+      3120,
+      60
+    ],
+    "centroid": [
+      3090,
+      40
+    ],
+    "polygon": [
+      [
+        3060,
+        20
+      ],
+      [
+        3120,
+        20
+      ],
+      [
+        3120,
+        60
+      ],
+      [
+        3060,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 80,
+    "acreage": 18.93,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "80\n18.93",
+    "bbox": [
+      3110,
+      20,
+      3170,
+      60
+    ],
+    "centroid": [
+      3140,
+      40
+    ],
+    "polygon": [
+      [
+        3110,
+        20
+      ],
+      [
+        3170,
+        20
+      ],
+      [
+        3170,
+        60
+      ],
+      [
+        3110,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 81,
+    "acreage": 18.02,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "81\n18.02",
+    "bbox": [
+      3160,
+      20,
+      3220,
+      60
+    ],
+    "centroid": [
+      3190,
+      40
+    ],
+    "polygon": [
+      [
+        3160,
+        20
+      ],
+      [
+        3220,
+        20
+      ],
+      [
+        3220,
+        60
+      ],
+      [
+        3160,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  },
+  {
+    "tract_id": 82,
+    "acreage": 24.81,
+    "pond": 0,
+    "stream": 1,
+    "raw_text": "82\n24.81",
+    "bbox": [
+      3210,
+      20,
+      3270,
+      60
+    ],
+    "centroid": [
+      3240,
+      40
+    ],
+    "polygon": [
+      [
+        3210,
+        20
+      ],
+      [
+        3270,
+        20
+      ],
+      [
+        3270,
+        60
+      ],
+      [
+        3210,
+        60
+      ]
+    ],
+    "confidence": 0.9,
+    "source": "vision+OCR"
+  }
+]
