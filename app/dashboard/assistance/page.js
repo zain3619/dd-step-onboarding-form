@@ -12,7 +12,7 @@ import CreateCasePage from './cases/create/page';
 export default function AssistancePage() {
   const [loading, setLoading] = useState(true);
   const [cases, setCases] = useState([]);
-  const [casesLoading, setCasesLoading] = useState(false);
+  const [casesLoading, setCasesLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const userData = useUserStore();
   const displayName = userData.profile?.full_name;
@@ -27,7 +27,7 @@ export default function AssistancePage() {
   }, []);
 
   const fetchCases = async (profileName) => {
-    setCasesLoading(true);
+  
     try {
       const response = await fetch('/api/fetch-assistance-case', {
         method: 'POST',
@@ -186,7 +186,15 @@ export default function AssistancePage() {
           </div>
         )}
       </div>
-      <CreateCasePage isDialogOpen={isDialogOpen} setIsDialogOpen={setIsDialogOpen} />
+      <CreateCasePage 
+        isDialogOpen={isDialogOpen} 
+        setIsDialogOpen={setIsDialogOpen}
+        onCaseCreated={() => {
+          if (profile?.name) {
+            fetchCases(profile.name);
+          }
+        }}
+      />
     </div>
   );
 }

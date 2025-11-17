@@ -146,7 +146,7 @@ export default function SignInPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
+        <CardHeader className="space-y-1.5">
           <CardTitle className="text-2xl font-bold text-center">
             Sign in
           </CardTitle>
@@ -154,19 +154,19 @@ export default function SignInPage() {
             Choose your preferred sign-in method
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-1">
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
           {/* Credentials Sign In */}
-          <form onSubmit={handleCredentialsSignIn} className="space-y-3">
-            <div className="space-y-3">
+          <form onSubmit={handleCredentialsSignIn} className="space-y-2">
+            <div className="space-y-1.5">
               <Label className="text-sm font-medium">{t("loginWith") || "Login with"}</Label>
-              <div className="flex space-x-6 mt-1">
+              <div className="flex space-x-6 ">
                 <div className="flex items-center space-x-2">
-                  <input
+                  <Input
                     type="radio"
                     id="email-login"
                     name="loginType"
@@ -176,7 +176,7 @@ export default function SignInPage() {
                       setLoginType(e.target.value);
                       setEmail("");
                     }}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 "
                     disabled={loading}
                   />
                   <Label htmlFor="email-login" className="text-sm font-normal cursor-pointer">
@@ -184,7 +184,7 @@ export default function SignInPage() {
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <input
+                  <Input
                     type="radio"
                     id="phone-login"
                     name="loginType"
@@ -194,7 +194,7 @@ export default function SignInPage() {
                       setLoginType(e.target.value);
                       setEmail("");
                     }}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4"
                     disabled={loading}
                   />
                   <Label htmlFor="phone-login" className="text-sm font-normal cursor-pointer">
@@ -204,7 +204,7 @@ export default function SignInPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="email">
                 {loginType === "email" ? t("email") || "Email" : t("phoneNumber") || "Phone Number"}
               </Label>
@@ -218,7 +218,7 @@ export default function SignInPage() {
                 required
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
              <Label htmlFor="password">{t('password')}</Label>
                  <div className="relative">
               <Input
@@ -243,7 +243,7 @@ export default function SignInPage() {
                   </button>
                   </div>
             </div>
-            <Button type="submit" className="w-full my-4" disabled={loading}>
+            <Button type="submit" className="w-full my-5" size="sm" disabled={loading}>
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
@@ -267,11 +267,12 @@ export default function SignInPage() {
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 mt-2">
             <Button
               className="w-full hover:text-white"
               onClick={handleFacebookSignIn}
               disabled={loading}
+              size="sm"
               variant="outline"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -286,6 +287,7 @@ export default function SignInPage() {
               className="w-full hover:text-white"
               onClick={handleGoogleSignIn}
               disabled={loading}
+              size="sm"
               variant="outline"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

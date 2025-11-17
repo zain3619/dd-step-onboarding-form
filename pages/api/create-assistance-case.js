@@ -5,7 +5,6 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ success: false, error: 'Method not allowed' });
     }
-
     try {
         const session = await getServerSession(req, res, authOptions);
         const sid = session?.user?.sid;
@@ -59,11 +58,26 @@ export default async function handler(req, res) {
             body: JSON.stringify(clientData),
         });
 
-        const data = await response.json();
+        // Read response as text first to check if it's JSON
+        const responseText = await response.text();
+        let data;
+        
+        try {
+            // Try to parse as JSON
+            data = JSON.parse(responseText);
+        } catch (parseError) {
+            // Response is not JSON (likely HTML error page)
+            console.error('Non-JSON response from Frappe API:', responseText.substring(0, 500));
+            return res.status(500).json({
+                success: false,
+                error: `Frappe API returned an error. Status: ${response.status}. The response was not valid JSON.`,
+            });
+        }
+        
         console.log('Frappe Response Data:', data);
 
         if (!response.ok || data.exc_type) {
-            const errorMessage = data.message || data.exception || 'Failed to fetch assistance cases';
+            const errorMessage = data.message || data.exception || data.error || 'Failed to create assistance case';
             return res.status(500).json({
                 success: false,
                 error: errorMessage,

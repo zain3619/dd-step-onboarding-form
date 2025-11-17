@@ -34,6 +34,8 @@ const profile  = userData.profile;
   useEffect(() => {
     if (profile) {
       fetchCaseDetails(profile?.name);
+
+
     }
   }, [caseId]);
 
@@ -166,6 +168,7 @@ const profile  = userData.profile;
   };
 
   const fetchCaseDetails = async (profileName) => {
+    console.log("caseData?????????",profileName); 
     try {
       const response = await fetch('/api/case-details', {
         method: 'POST',

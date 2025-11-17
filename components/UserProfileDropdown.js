@@ -49,7 +49,7 @@ export default function UserProfileDropdown() {
   const hasProfilePicture = profilePicture && profilePicture.trim() !== '';
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={setIsOpen} className="py-0">
       <PopoverTrigger asChild>
         <Button
           variant="link"
@@ -74,24 +74,16 @@ export default function UserProfileDropdown() {
             >
               <User className="h-4 w-4 text-white" />
             </div>
-            {/* Uncomment to show display name and email on larger screens */}
-            {/* <div className="hidden sm:block text-left">
-              <p className="text-sm font-medium text-gray-900 truncate max-w-32">
-                {displayName}
-              </p>
-              <p className="text-xs text-gray-500 truncate max-w-32">
-                {userEmail}
-              </p>
-            </div> */}
+           
           </div>
-          {/* <ChevronDown className="h-4 w-4 text-gray-500" /> */}
+       
         </Button>
       </PopoverTrigger>
 
       <PopoverContent className="w-64 p-0" align="end">
-        <div className="py-2">
+        <div className="">
           {/* User Info Header */}
-          <div className="px-4 py-3 border-b border-gray-100">
+          <div className="px-2.5 py-2 border-b border-gray-100">
             <div className="flex items-center space-x-3">
               {hasProfilePicture ? (
                 <img
@@ -119,31 +111,25 @@ export default function UserProfileDropdown() {
           </div>
 
           {/* Menu Items */}
-          <div className="py-1">
+          <div className="">
             <button
               onClick={handleProfileClick}
-              className="w-full flex items-center cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+              className="w-full flex items-center cursor-pointer gap-2 px-2.5 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
             >
-              <User className="h-4 w-4 mr-3 text-gray-500" />
+              <User className="h-4 w-4  text-gray-500" />
               {t('profile')}
             </button>
 
-            {/* <button
-              onClick={handleBackToHome}
-              className="w-full flex items-center cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <Home className="h-4 w-4 mr-3 text-gray-500" />
-              {t('back_to_home')}
-            </button> */}
+          
 
             {/* Language Selector */}
-            <div className="px-4 py-2 border-t border-gray-100">
-              <LanguageSelectorDropdown className="w-full" />
+            <div className="px-2.5 py-2 flex flex-1 border-t border-gray-100">
+              <LanguageSelectorDropdown className="w-full flex-1" />
             </div>
 
             <button
               onClick={handleSignOut}
-              className="w-full flex items-center cursor-pointer px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100"
+              className="w-full flex items-center cursor-pointer px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100"
             >
               <LogOut className="h-4 w-4 mr-3 text-red-500" />
               {t('signOut')}
