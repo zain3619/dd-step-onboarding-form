@@ -6,7 +6,8 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { ArrowLeft, Mail, Phone, Clock } from "lucide-react"
+import { ArrowLeft, Mail, Phone, Clock, Loader2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export default function VerifyOTP() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""])
@@ -20,10 +21,8 @@ export default function VerifyOTP() {
   const router = useRouter()
 
   useEffect(() => {
-  
     const storedData = sessionStorage.getItem("registrationData")
     const storedMethod = sessionStorage.getItem("otpMethod")
-console.log("storedData",storedData);
 
     if (!storedData || !storedMethod) {
       router.push("/signup")
@@ -220,92 +219,137 @@ console.log("storedData",storedData);
   const MethodIcon = methodIcon
 
   return (
-    <div className="min-h-[calc(100vh-40px)] bg-gray-50">
-      <div className="flex items-center justify-center py-12 px-4 mt-10 sm:px-6 lg:px-8">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="sm" onClick={handleBack} className="p-1 h-8 w-8">
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <CardTitle className="text-2xl font-bold">Enter Verification Code</CardTitle>
-            </div>
-            <CardDescription className="flex items-center space-x-2">
-              <MethodIcon className="h-4 w-4" />
-              <span>We sent a 6-digit code to {contactInfo}</span>
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">{error}</div>
-            )}
-
-            {/* Timer */}
-            <div className="flex items-center justify-center space-x-2 text-sm">
-              <Clock className="h-4 w-4 text-gray-500" />
-              <span className={`font-medium ${timeLeft <= 60 ? "text-red-600" : "text-gray-600"}`}>
-                {timeLeft > 0 ? `Code expires in ${formatTime(timeLeft)}` : "Code expired"}
-              </span>
-            </div>
-
-            {/* OTP Input Fields */}
-            <div className="flex justify-center space-x-2">
-              {otp.map((digit, index) => (
-                <Input
-                  key={index}
-                  ref={(el) => (inputRefs.current[index] = el)}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  onPaste={handlePaste}
-                  className="w-12 h-12 text-center text-lg font-semibold border-2 focus:border-blue-500"
-                  disabled={timeLeft === 0}
-                />
-              ))}
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-3">
-              {timeLeft > 0 ? (
-                <Button onClick={handleVerifyOtp} className="w-full" disabled={isLoading || otp.join("").length !== 6}>
-                  {isLoading ? "Verifying..." : "Verify Code"}
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+      <div className="flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
+        <div className="w-full max-w-md">
+          <Card className="shadow-xl border-0 sm:border sm:shadow-xl">
+            <CardHeader className="space-y-2 pb-2 sm:pb-3 pt-6 sm:pt-8 px-6 sm:px-8">
+              <div className="flex items-center gap-3">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={handleBack} 
+                  className="h-8 w-8 p-0 hover:bg-gray-100"
+                  disabled={isLoading || timeLeft === 0}
+                >
+                  <ArrowLeft className="h-4 w-4" />
                 </Button>
-              ) : (
-                <Button onClick={handleTimeout} variant="destructive" className="w-full">
-                  Session Expired - Start Over
-                </Button>
+                <CardTitle className="text-xl sm:text-xl font-bold text-gray-900 flex-1">
+                  Enter Verification Code
+                </CardTitle>
+              </div>
+              <CardDescription className="text-sm sm:text-base text-gray-600 pt-2 flex items-center gap-2">
+                <MethodIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span>We sent a 6-digit code to <span className="font-medium">{contactInfo}</span></span>
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="space-y-5 sm:space-y-6 px-4 sm:px-6 pb-6 sm:pb-8">
+              {error && (
+                <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
+                  <AlertDescription className="text-sm">{error}</AlertDescription>
+                </Alert>
               )}
 
-              <div className="text-center">
-                {canResend ? (
-                  <Button
-                    variant="ghost"
-                    onClick={handleResendOtp}
-                    disabled={isLoading}
-                    className="text-blue-600 hover:text-blue-700"
+              {/* Timer */}
+              <div className="flex items-center justify-center gap-2 text-sm sm:text-base bg-gray-50 rounded-lg p-3 sm:p-4">
+                <Clock className={`h-4 w-4 sm:h-5 sm:w-5 ${
+                  timeLeft <= 60 ? "text-red-600" : "text-gray-500"
+                }`} />
+                <span className={`font-medium ${
+                  timeLeft <= 60 ? "text-red-600" : "text-gray-600"
+                }`}>
+                  {timeLeft > 0 ? `Code expires in ${formatTime(timeLeft)}` : "Code expired"}
+                </span>
+              </div>
+
+              {/* OTP Input Fields */}
+              <div className="flex justify-center gap-2 sm:gap-3">
+                {otp.map((digit, index) => (
+                  <Input
+                    key={index}
+                    ref={(el) => (inputRefs.current[index] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(index, e)}
+                    onPaste={handlePaste}
+                    className={`w-12 h-12 sm:w-14 sm:h-14 text-center text-lg sm:text-xl font-bold border-2 transition-all ${
+                      digit 
+                        ? "border-primary bg-primary/5" 
+                        : "border-gray-300 focus:border-primary"
+                    }`}
+                    disabled={timeLeft === 0 || isLoading}
+                  />
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-2 sm:space-y-3">
+                {timeLeft > 0 ? (
+                  <Button 
+                    onClick={handleVerifyOtp} 
+                    className="w-full h-11 text-base font-medium" 
+                    disabled={isLoading || otp.join("").length !== 6}
+                    size="lg"
                   >
-                    {isLoading ? "Sending..." : "Resend Code"}
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      "Verify Code"
+                    )}
                   </Button>
                 ) : (
-                  <span className="text-sm text-gray-500">
-                    Didn&apos;t receive the code? You can resend in {formatTime(timeLeft)}
-                  </span>
+                  <Button 
+                    onClick={handleTimeout} 
+                    variant="destructive" 
+                    className="w-full h-11 text-base font-medium"
+                    size="lg"
+                  >
+                    Session Expired - Start Over
+                  </Button>
                 )}
-              </div>
-            </div>
 
-            <div className="text-center text-sm">
-              <span className="text-gray-600">Already have an account? </span>
-              <Link href="/sign-in" className="text-blue-600 hover:underline font-medium">
-                Sign in
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+                <div className="text-center">
+                  {canResend ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleResendOtp}
+                      disabled={isLoading}
+                      className="text-primary hover:text-primary/80 hover:bg-primary/5"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        "Resend Code"
+                      )}
+                    </Button>
+                  ) : (
+                    <span className="text-sm sm:text-base text-gray-500">
+                      Didn&apos;t receive the code? You can resend in {formatTime(timeLeft)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-center text-sm sm:text-base ">
+                <span className="text-gray-600">Already have an account? </span>
+                <Link href="/signin" className="text-primary font-medium hover:underline">
+                  Sign in
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )
