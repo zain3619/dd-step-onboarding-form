@@ -238,7 +238,7 @@ const profile  = userData.profile;
             <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('error')}</h3>
             <p className="text-gray-600 text-center mb-4">{t(`${error}`)}</p>
             <Link href="/dashboard/assistance">
-              <Button variant="outline">
+              <Button  variant="outline">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {t('backToCases')}
               </Button>
@@ -296,7 +296,7 @@ const profile  = userData.profile;
         <Button 
           onClick={handleSave} 
           disabled={saving}
-          className="bg-blue-600 hover:bg-blue-700"
+          
         >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -402,10 +402,10 @@ const profile  = userData.profile;
               </div>
               
               <div>
-                <Label htmlFor="service_type">{t('assistanceType')} ({t('readOnly')})</Label>
+                <Label htmlFor="selected_service">{t('assistanceType')} ({t('readOnly')})</Label>
                 <Input
-                  id="service_type"
-                  value={caseData.service_type || t('notSpecified')}
+                  id="selected_service"
+                  value={caseData.selected_service || t('notSpecified')}
                   readOnly
                   className="mt-1 bg-gray-50"
                 />

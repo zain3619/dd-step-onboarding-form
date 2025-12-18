@@ -14,9 +14,9 @@ export default async function handler(req, res) {
         }
 
         // Access request body directly
-        const { profileName, caseTitle, caseReason, caseSummary, caseStatus, selectedService, attachments } = req.body;
+            const { profileName, caseTitle, caseReason, caseSummary, caseStatus, selectedService, attachments, who_for, age, municipality, barangay, relative_name, relative_date_of_birth, selected_school, institution_name, academic_system, starting_year, ending_year, number_of_semesters, current_semester, current_year, degree_level, course_program } = req.body;
 
-        if (!profileName) {
+            if (!profileName) {
             return res.status(400).json({ success: false, error: 'Profile name is required' });
         }
         const requiredDocuments = [];
@@ -44,6 +44,22 @@ export default async function handler(req, res) {
             note: '',
             message: '',
             attachments: requiredDocuments,
+           who_for: who_for,
+           age: age,
+           municipality: municipality,
+           barangay: barangay,
+           relative_name: relative_name,
+           relative_date_of_birth: relative_date_of_birth,
+           selected_school: selected_school,
+           institution_name: institution_name,
+           academic_system: academic_system,
+           starting_year: starting_year,
+           ending_year: ending_year,
+           number_of_semesters: number_of_semesters,
+           current_semester: current_semester,
+           current_year: current_year,
+           degree_level: degree_level,
+           course_program: course_program,
         };
         console.log('Client Data:', clientData);
 

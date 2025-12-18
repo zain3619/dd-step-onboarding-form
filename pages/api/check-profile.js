@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     }
 
     // Fetch user profile from Frappe
-    const profileUrl = `${process.env.NEXT_PUBLIC_FRAPPE_URL}/api/resource/Clients?fields=["*"]&filters=[["user_email","=","${email}"]]`
+    const profileUrl = `${process.env.NEXT_PUBLIC_FRAPPE_URL}/api/resource/Clients?fields=["*"]&filters=[["user_email","=","${encodeURIComponent(email)}"]]`
 
     const response = await fetch(profileUrl, {
       method: "GET",

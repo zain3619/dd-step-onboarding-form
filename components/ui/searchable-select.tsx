@@ -39,16 +39,42 @@ export function SearchableSelect({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Normalize text for case-insensitive matching and broader searchability
+  const normalize = (text?: string | number) =>
+    (text ?? "")
+      .toString()
+      .toLowerCase()
+      .trim();
+
   // Update filtered options when options prop changes
   useEffect(() => {
     setFilteredOptions(options);
   }, [options]);
 
-  // Filter options based on search term
+  // Filter options based on search term (matches label, name, value, or id)
   useEffect(() => {
+    const term = normalize(searchTerm);
+    
+    // If search term is empty, show all options
+    if (!term) {
+      setFilteredOptions(options);
+      return;
+    }
+    
+    // Filter options - check if search term appears in any field
     const filtered = options.filter((option) => {
-      const optionText = option.label || option.name || String(option);
-      return optionText.toLowerCase().includes(searchTerm.toLowerCase());
+      const labelText = normalize(option.label);
+      const nameText = normalize(option.name);
+      const valueText = normalize(option.value);
+      const idText = normalize(option.id);
+      
+      // Check if search term appears in any of the fields
+      return (
+        labelText.includes(term) ||
+        nameText.includes(term) ||
+        valueText.includes(term) ||
+        idText.includes(term)
+      );
     });
     setFilteredOptions(filtered);
   }, [searchTerm, options]);
@@ -87,9 +113,10 @@ export function SearchableSelect({
   };
 
   // Find the selected option
-  const selectedOption = options.find(
-    (option) => (option.value || option.name) === value
-  );
+  const selectedOption = options.find((option) => {
+    const optVal = option.value || option.name || "";
+    return optVal === value;
+  });
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -132,10 +159,15 @@ export function SearchableSelect({
             ) : (
               filteredOptions.map((option) => {
                 const optionValue = option.value || option.name || "";
-                const optionLabel = option.label || option.name || "";
+                const optionLabel = option.label || option.name || optionValue;
                 return (
                   <button
-                    key={option.id || option.value || option.name || JSON.stringify(option)}
+                    key={
+                      option.id ||
+                      option.value ||
+                      option.name ||
+                      optionLabel
+                    }
                     type="button"
                     onClick={() => handleSelect(option)}
                     className={`w-full text-left px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground flex items-center justify-between ${

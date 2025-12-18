@@ -24,6 +24,7 @@ import {
   Sparkles,
   MessageCircle,
   Globe,
+  ChevronLeft,
 } from 'lucide-react';
 import { SERVICE_DOCUMENT_MAP } from '@/lib/constants/document-requirements';
 import { useUserStore } from '@/lib/store';
@@ -60,7 +61,7 @@ const getPublicOpenAIKey = () => {
 const SERVICES = [
   { label: 'Medical Assistance', value: 'Medical Assistance' },
   { label: 'Educational Assistance', value: 'Educational Assistance' },
-  { label: 'Burial Assistance (DSWD)', value: 'Burial Assistance (DSWD)' },
+  { label: 'Burial Assistance', value: 'Burial Assistance' },
 ];
 
 const URGENCY_LEVELS = [
@@ -92,6 +93,9 @@ export default function CreateCasePage({ isDialogOpen,
   const [whoFor, setWhoFor] = useState('');
   const [age, setAge] = useState('');
   const [ageSubmitted, setAgeSubmitted] = useState(false);
+  const [relativeName, setRelativeName] = useState('');
+  const [relativeDob, setRelativeDob] = useState('');
+  const [relativeInfoSubmitted, setRelativeInfoSubmitted] = useState(false);
   const [municipality, setMunicipality] = useState('');
   const [barangay, setBarangay] = useState('');
   const [availableBarangays, setAvailableBarangays] = useState([]);
@@ -106,17 +110,29 @@ export default function CreateCasePage({ isDialogOpen,
   // Educational Assistance fields
   const [selectedSchool, setSelectedSchool] = useState('');
   const [schoolSubmitted, setSchoolSubmitted] = useState(false);
+  const [institutionName, setInstitutionName] = useState(''); // For schools not in collageList
+  const [institutionNameSubmitted, setInstitutionNameSubmitted] = useState(false);
+  const [academicSystem, setAcademicSystem] = useState(''); // 'Semester' or 'Annual'
+  const [academicSystemSubmitted, setAcademicSystemSubmitted] = useState(false);
   const [startingYear, setStartingYear] = useState('');
   const [startingYearSubmitted, setStartingYearSubmitted] = useState(false);
   const [endingYear, setEndingYear] = useState('');
   const [endingYearSubmitted, setEndingYearSubmitted] = useState(false);
-  const [semester, setSemester] = useState('');
-  const [semesterSubmitted, setSemesterSubmitted] = useState(false);
+  const [numberOfSemesters, setNumberOfSemesters] = useState(''); // For Semester System only
+  const [numberOfSemestersSubmitted, setNumberOfSemestersSubmitted] = useState(false);
+  const [degreeLevel, setDegreeLevel] = useState(''); // 'Bachelor\'s Degree', 'Master\'s Degree', 'Doctorate (PhD)'
+  const [degreeLevelSubmitted, setDegreeLevelSubmitted] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState('');
   const [courseSubmitted, setCourseSubmitted] = useState(false);
+  const [currentYear, setCurrentYear] = useState(''); // For Semester System
+  const [currentYearSubmitted, setCurrentYearSubmitted] = useState(false);
+  const [currentSemester, setCurrentSemester] = useState(''); // For Semester System
+  const [currentSemesterSubmitted, setCurrentSemesterSubmitted] = useState(false);
+  const [currentYearLevel, setCurrentYearLevel] = useState(''); // For Annual System
+  const [currentYearLevelSubmitted, setCurrentYearLevelSubmitted] = useState(false);
   const [assistanceType, setAssistanceType] = useState(''); // 'DSWD' or 'CHED'
   const [dswdAssistanceType, setDswdAssistanceType] = useState(''); // 'Thesis' or 'OJT'
-  const [educationalStep, setEducationalStep] = useState(0); // Track educational sub-steps: 0=school, 1=startingYear, 2=endingYear, 3=semester, 4=course, 5=assistance type
+  const [educationalStep, setEducationalStep] = useState(0); // Track educational sub-steps: 0=school, 1=institutionName (if needed), 2=academicSystem, 3+=academic details
   // Burial Assistance fields
   const [burialStep, setBurialStep] = useState(0); // Track burial sub-steps: 0=documents
   const [generating, setGenerating] = useState(false);
@@ -133,6 +149,18 @@ export default function CreateCasePage({ isDialogOpen,
   const [chatMessages, setChatMessages] = useState([]);
 
   // ---------- Helpers ----------
+  const calculateAge = (dateOfBirth) => {
+    if (!dateOfBirth) return '';
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age >= 0 ? age.toString() : '';
+  };
+
   const getBarangaysByMunicipality = (municipalityName) => {
     switch (municipalityName) {
       case 'Municipality of Banaybanay':
@@ -151,13 +179,33 @@ export default function CreateCasePage({ isDialogOpen,
   };
 
   const requiredDocs = useMemo(() => {
+    let docs = [];
+    // For Medical Assistance, use sub-type
+    if (selectedService === 'Medical Assistance' && medicalAssistanceType) {
+      docs = SERVICE_DOCUMENT_MAP[medicalAssistanceType] ?? [];
+    }
+    // For Burial Assistance, use specific documents
+    else if (selectedService === 'Burial Assistance') {
+      docs = SERVICE_DOCUMENT_MAP['Burial Assistance'] ?? [];
+    }
+    // For Educational Assistance and others, use selected service
+    else {
+      docs = SERVICE_DOCUMENT_MAP[selectedService] ?? [];
+    }
+    
+    // Filter only required documents (documents without 'required' field are considered required for backward compatibility)
+    return docs.filter((doc) => doc.required !== false);
+  }, [selectedService, medicalAssistanceType]);
+
+  // All documents (required + optional) for display
+  const allDocs = useMemo(() => {
     // For Medical Assistance, use sub-type
     if (selectedService === 'Medical Assistance' && medicalAssistanceType) {
       return SERVICE_DOCUMENT_MAP[medicalAssistanceType] ?? [];
     }
     // For Burial Assistance, use specific documents
-    if (selectedService === 'Burial Assistance (DSWD)') {
-      return SERVICE_DOCUMENT_MAP['Burial Assistance (DSWD)'] ?? [];
+    if (selectedService === 'Burial Assistance') {
+      return SERVICE_DOCUMENT_MAP['Burial Assistance'] ?? [];
     }
     // For Educational Assistance and others, use selected service
     return SERVICE_DOCUMENT_MAP[selectedService] ?? [];
@@ -193,19 +241,24 @@ export default function CreateCasePage({ isDialogOpen,
     try {
       const languageName = languageOptions.find((l) => l.code === selectedLanguage)?.nativeName ?? 'English';
 
-      const system = 'You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases. You return ONLY valid JSON with keys: case_title, case_reason, case_summary.';
+      const system = 'You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases. You return ONLY valid JSON with keys: case_title, case_reason, case_summary, urgency.';
       const prompt = `You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases.
 
-**IMPORTANT: Generate the case details in ${languageName} language. All output (case_title, case_reason, case_summary) must be written in ${languageName}.**
+**IMPORTANT: Generate the case details in ${languageName} language. All output (case_title, case_reason, case_summary, urgency) must be written in ${languageName}.**
 
 Your task:
 1. Read the user's provided information carefully.
-2. Generate a clean, formal, and concise case report in ${languageName}.
-3. Format your output strictly as JSON.
+2. Analyze the urgency level based on the situation described.
+3. Generate a clean, formal, and concise case report in ${languageName}.
+4. Format your output strictly as JSON.
 
 User-provided information:
 - Who is this for: ${whoFor}
 - Age: ${age}
+${whoFor === getT('relative') ? `
+- Relative Name: ${relativeName || 'Not specified'}
+- Relative Date of Birth: ${relativeDob || 'Not specified'}
+` : ''}
 - Municipality: ${municipality}
 - Barangay: ${barangay}
 - Selected service type: ${selectedService}
@@ -213,21 +266,39 @@ ${selectedService === 'Medical Assistance' && medicalAssistanceType ? `
 - Medical Assistance Type: ${medicalAssistanceType}
 ` : ''}
 ${selectedService === 'Educational Assistance' ? `
-- School: ${selectedSchool || 'Not specified'}
+- School: ${selectedSchool === 'Others' ? (institutionName || 'Not specified') : (selectedSchool || 'Not specified')}
+${selectedSchool === 'Others' && institutionName ? `- Institution Name: ${institutionName}` : ''}
+- Academic System: ${academicSystem || 'Not specified'}
 - Starting Year: ${startingYear || 'Not specified'}
 - Ending Year: ${endingYear || 'Not specified'}
-- Semester: ${semester || 'Not specified'}
-- Course: ${selectedCourse || 'Not specified'}
+${academicSystem === 'Semester' ? `
+- Number of Semesters: ${numberOfSemesters || 'Not specified'}
+- Current Year: ${currentYear || 'Not specified'}
+- Current Semester: ${currentSemester || 'Not specified'}
+` : ''}
+${academicSystem === 'Annual' ? `
+- Current Year Level: ${currentYearLevel || 'Not specified'}
+` : ''}
+- Degree Level: ${degreeLevel || 'Not specified'}
+- Course/Program: ${selectedCourse || 'Not specified'}
 - Assistance Type: ${assistanceType || 'Not specified'}${assistanceType === 'DSWD' && dswdAssistanceType ? ` (${dswdAssistanceType === 'Thesis' ? 'Thesis Assistance' : 'On-The-Job Training Assistance'})` : ''}${assistanceType === 'CHED' ? ' (Multi-year Scholarship)' : ''}
 ` : ''}
 - User explanation: ${userReason}
-- Urgency level: ${urgency}
+
+Urgency Level Guidelines:
+- "Low": Can wait a few weeks (e.g., routine educational assistance, non-urgent medical needs)
+- "Medium": Needs attention within a week (e.g., upcoming deadlines, moderate medical needs)
+- "High": Urgent - needs immediate attention (e.g., time-sensitive educational deadlines, serious medical conditions)
+- "Critical": Emergency - requires immediate action (e.g., life-threatening medical situations, critical financial crises)
+
+Analyze the user's explanation and situation to determine the appropriate urgency level.
 
 Output format (JSON only):
 {
   "case_title": "Short 5-8 word title in ${languageName}",
   "case_reason": "1-2 sentence explanation of why assistance is needed in ${languageName}",
-  "case_summary": "3-6 sentence detailed description, summarizing the situation clearly and respectfully in ${languageName}"
+  "case_summary": "3-6 sentence detailed description, summarizing the situation clearly and respectfully in ${languageName}",
+  "urgency": "Low" | "Medium" | "High" | "Critical"
 }
 
 Guidelines:
@@ -266,6 +337,13 @@ Guidelines:
         case_reason: parsed.case_reason ?? '',
         case_summary: parsed.case_summary ?? '',
       });
+      // Set urgency from AI response
+      if (parsed.urgency && ['Low', 'Medium', 'High', 'Critical'].includes(parsed.urgency)) {
+        setUrgency(parsed.urgency);
+      } else {
+        // Default to Medium if AI doesn't provide valid urgency
+        setUrgency('Medium');
+      }
       addBotMessage(getT('caseDetailsGenerated'), 500);
       setStep(7); // Review step
     } catch (e) {
@@ -323,6 +401,23 @@ Guidelines:
         caseSummary: aiData.case_summary,
         selectedService,
         attachments: attachmentsMap,
+        // User question/query data
+        who_for: whoFor || '',
+        age: age || '',
+        municipality: municipality || '',
+        barangay: barangay || '',
+        relative_name: relativeName || '',
+        relative_date_of_birth: relativeDob || '',
+        selected_school: selectedSchool || '',
+        institution_name: institutionName || '',
+        academic_system: academicSystem || '',
+        starting_year: startingYear || '',
+        ending_year: endingYear || '',
+        number_of_semesters: numberOfSemesters || '',
+        current_semester: currentSemester || '',
+        current_year: currentYear || '',
+        degree_level: degreeLevel || '',
+        course_program: selectedCourse || '',
       };
 
       const createRes = await fetch('/api/create-assistance-case', {
@@ -350,6 +445,9 @@ Guidelines:
         setWhoFor('');
         setAge('');
         setAgeSubmitted(false);
+        setRelativeName('');
+        setRelativeDob('');
+        setRelativeInfoSubmitted(false);
         setMunicipality('');
         setBarangay('');
         setSelectedService('');
@@ -361,14 +459,26 @@ Guidelines:
         setMedicalStep(0);
         setSelectedSchool('');
         setSchoolSubmitted(false);
+        setInstitutionName('');
+        setInstitutionNameSubmitted(false);
+        setAcademicSystem('');
+        setAcademicSystemSubmitted(false);
         setStartingYear('');
         setStartingYearSubmitted(false);
         setEndingYear('');
         setEndingYearSubmitted(false);
-        setSemester('');
-        setSemesterSubmitted(false);
+        setNumberOfSemesters('');
+        setNumberOfSemestersSubmitted(false);
+        setDegreeLevel('');
+        setDegreeLevelSubmitted(false);
         setSelectedCourse('');
         setCourseSubmitted(false);
+        setCurrentYear('');
+        setCurrentYearSubmitted(false);
+        setCurrentSemester('');
+        setCurrentSemesterSubmitted(false);
+        setCurrentYearLevel('');
+        setCurrentYearLevelSubmitted(false);
         setAssistanceType('');
         setDswdAssistanceType('');
         setEducationalStep(0);
@@ -408,6 +518,9 @@ Guidelines:
       case 1:
         return !!whoFor;
       case 2:
+        if (whoFor === getT('relative')) {
+          return !!relativeName.trim() && !!age && !!relativeDob;
+        }
         return !!age;
       case 3:
         return !!municipality && !!barangay;
@@ -430,32 +543,51 @@ Guidelines:
           switch (educationalStep) {
             case 0: // School selection
               return !!selectedSchool;
-            case 1: // Starting year selection
+            case 1: // Institution name (if school not in list)
+              return !!institutionName.trim();
+            case 2: // Academic system selection
+              return !!academicSystem;
+            case 3: // Starting year (both systems)
               return !!startingYear.trim();
-            case 2: // Ending year selection
+            case 4: // Ending year (both systems)
               return !!endingYear.trim();
-            case 3: // Semester selection
-              return !!semester.trim();
-            case 4: // Course selection
-              return !!selectedCourse.trim();
-            case 5: // Assistance type selection
-              if (assistanceType === 'DSWD') {
-                return !!dswdAssistanceType;
+            case 5: // Number of semesters (Semester System only)
+              if (academicSystem === 'Semester') {
+                return !!numberOfSemesters.trim();
               }
-              return !!assistanceType;
+              return false;
+            case 6: // Degree level (both systems)
+              return !!degreeLevel;
+            case 7: // Course selection (both systems)
+              return !!selectedCourse.trim();
+            case 8: // Current year (Semester) or Current year level (Annual)
+              if (academicSystem === 'Semester') {
+                return !!currentYear.trim();
+              } else if (academicSystem === 'Annual') {
+                return !!currentYearLevel.trim();
+              }
+              return false;
+            case 9: // Current semester (Semester System only)
+              if (academicSystem === 'Semester') {
+                return !!currentSemester.trim();
+              }
+              return false;
+            case 10: // Reason and documents
+              return !!userReason.trim() && allDocumentsUploaded;
             default:
               // After educational steps, check reason and documents
               return !!userReason.trim() && allDocumentsUploaded;
           }
         }
         // If Burial Assistance, check documents + reason (combined)
-        if (selectedService === 'Burial Assistance (DSWD)') {
+        if (selectedService === 'Burial Assistance') {
           return !!userReason.trim() && allDocumentsUploaded;
         }
         // For other services, check reason and documents
         return !!userReason.trim() && allDocumentsUploaded;
       case 6:
-        return !!urgency;
+        // Step 6 removed - urgency is now auto-determined by AI
+        return true;
       case 7:
         return true;
       default:
@@ -472,26 +604,27 @@ Guidelines:
         setError(null);
         return;
       } else if (medicalStep === 1 && canProceed()) {
-        // After documents + reason, move to urgency
-        setStep(6);
+        // After documents + reason, move to AI generation (urgency auto-determined)
+        setStep(7);
         setError(null);
         return;
       }
     }
     if (step === 5 && selectedService === 'Educational Assistance') {
       // Handle educational assistance sub-steps
-      if (educationalStep < 5 && canProceed()) {
+      if (educationalStep < 10 && canProceed()) {
+        // Move to next educational step
         setEducationalStep(educationalStep + 1);
         setError(null);
         return;
-      } else if (educationalStep === 5 && canProceed()) {
-        // Completed assistance type selection, move to reason/documents
-        setEducationalStep(6);
+      } else if (educationalStep === 10 && canProceed()) {
+        // Completed all educational steps, move to urgency
+        setStep(6);
         setError(null);
         return;
       }
     }
-    if (step === 5 && selectedService === 'Burial Assistance (DSWD)') {
+    if (step === 5 && selectedService === 'Burial Assistance') {
       // Handle burial assistance - after documents + reason, move to urgency
       if (burialStep === 0 && canProceed()) {
         setStep(6);
@@ -506,6 +639,42 @@ Guidelines:
   };
 
   const handleBack = () => {
+    // Handle step 7 (Review) - go back to AI generation
+    if (step === 7 && aiData.case_title) {
+      setAiData({
+        case_title: '',
+        case_reason: '',
+        case_summary: '',
+      });
+      setUrgency('');
+      setError(null);
+      return;
+    }
+    // Handle step 7 (AI Generation) - go back to previous step based on service type
+    if (step === 7 && !aiData.case_title) {
+      if (selectedService === 'Medical Assistance') {
+        setMedicalStep(1);
+        setStep(5);
+        setError(null);
+        return;
+      }
+      if (selectedService === 'Educational Assistance') {
+        setEducationalStep(10);
+        setStep(5);
+        setError(null);
+        return;
+      }
+      if (selectedService === 'Burial Assistance') {
+        setBurialStep(0);
+        setStep(5);
+        setError(null);
+        return;
+      }
+      // For other services, go back to step 5
+      setStep(5);
+      setError(null);
+      return;
+    }
     if (step === 5 && selectedService === 'Medical Assistance' && medicalStep > 0) {
       // Handle medical assistance sub-steps back navigation
       setMedicalStep(medicalStep - 1);
@@ -521,49 +690,118 @@ Guidelines:
     }
     if (step === 5 && selectedService === 'Educational Assistance' && educationalStep > 0) {
       // Handle educational assistance sub-steps back navigation
-      if (educationalStep === 6) {
-        // Going back from reason/documents to assistance type
-        setEducationalStep(5);
-      } else {
         setEducationalStep(educationalStep - 1);
-      }
       setError(null);
       return;
     }
     if (step === 6 && selectedService === 'Educational Assistance') {
       // Going back from urgency to reason/documents for educational assistance
-      setEducationalStep(6);
+      setEducationalStep(10);
       setStep(5);
       setError(null);
       return;
     }
-    if (step === 5 && selectedService === 'Burial Assistance (DSWD)' && burialStep > 0) {
+    if (step === 5 && selectedService === 'Burial Assistance' && burialStep > 0) {
       // Handle burial assistance sub-steps back navigation
       setBurialStep(burialStep - 1);
       setError(null);
       return;
     }
-    if (step === 6 && selectedService === 'Burial Assistance (DSWD)') {
+    if (step === 6 && selectedService === 'Burial Assistance') {
       // Going back from urgency to documents + reason for burial assistance
       setBurialStep(0);
       setStep(5);
       setError(null);
       return;
     }
-    if (step > 1) {
-      setStep(step - 1);
+    if (step > 0) {
+      const previousStep = step - 1;
+      setStep(previousStep);
       setError(null);
+      
+      // Reset state based on which step we're going back to
+      if (previousStep === 0) {
+        // Going back to step 0 (Language Selection) - clear selectedLanguage
+        setSelectedLanguage('');
+        changeLanguage('en'); // Reset to default language
+      } else if (previousStep === 3) {
+        // Going back to step 3 (Municipality & Barangay) - clear municipality and barangay
+        setMunicipality('');
+        setBarangay('');
+      } else if (previousStep === 2) {
+        // Going back to step 2 (Age/Relative Info) - clear age and related fields
+        setAge('');
+        setAgeSubmitted(false);
+        setRelativeName('');
+        setRelativeDob('');
+        setRelativeInfoSubmitted(false);
+      } else if (previousStep === 1) {
+        // Going back to step 1 (Who For) - clear whoFor
+        setWhoFor('');
+      } else if (previousStep === 4) {
+        // Going back to step 4 (Service Type) - clear service selection and all service-related state
+        setSelectedService('');
+        setServiceSubmitted(false);
+        // Clear all service-specific state
+        setMedicalAssistanceType('');
+        setMedicalAssistanceTypeSubmitted(false);
+        setMedicalStep(0);
+        setSelectedSchool('');
+        setSchoolSubmitted(false);
+        setInstitutionName('');
+        setInstitutionNameSubmitted(false);
+        setAcademicSystem('');
+        setAcademicSystemSubmitted(false);
+        setStartingYear('');
+        setStartingYearSubmitted(false);
+        setEndingYear('');
+        setEndingYearSubmitted(false);
+        setNumberOfSemesters('');
+        setNumberOfSemestersSubmitted(false);
+        setDegreeLevel('');
+        setDegreeLevelSubmitted(false);
+        setSelectedCourse('');
+        setCourseSubmitted(false);
+        setCurrentYear('');
+        setCurrentYearSubmitted(false);
+        setCurrentSemester('');
+        setCurrentSemesterSubmitted(false);
+        setCurrentYearLevel('');
+        setCurrentYearLevelSubmitted(false);
+        setAssistanceType('');
+        setDswdAssistanceType('');
+        setEducationalStep(0);
+        setBurialStep(0);
+        setUserReason('');
+        setUploadStatus({});
+        setUploads({});
+      }
+      
       // Reset sub-steps when going back from step 5 to step 4
       if (step === 5) {
         if (selectedService === 'Educational Assistance') {
           setEducationalStep(0);
         } else if (selectedService === 'Medical Assistance') {
           setMedicalStep(0);
-        } else if (selectedService === 'Burial Assistance (DSWD)') {
+        } else if (selectedService === 'Burial Assistance') {
           setBurialStep(0);
         }
       }
     }
+  };
+
+  // Check if back button should be enabled
+  const canGoBack = () => {
+    if (step === 0) return false;
+    if (step === 7 && aiData.case_title) return true; // Can go back from review
+    if (step === 7 && !aiData.case_title) return true; // Can go back from AI generation
+    if (step === 5) {
+      if (selectedService === 'Medical Assistance' && medicalStep > 0) return true;
+      if (selectedService === 'Educational Assistance' && educationalStep > 0) return true;
+      if (selectedService === 'Burial Assistance' && burialStep > 0) return true;
+      return true; // Can go back from step 5 to step 4
+    }
+    return step > 0;
   };
 
   // ---------- Effects ----------
@@ -606,6 +844,9 @@ Guidelines:
           setWhoFor('');
           setAge('');
           setAgeSubmitted(false);
+          setRelativeName('');
+          setRelativeDob('');
+          setRelativeInfoSubmitted(false);
           setMunicipality('');
           setBarangay('');
           setSelectedService('');
@@ -617,14 +858,26 @@ Guidelines:
           setMedicalStep(0);
           setSelectedSchool('');
           setSchoolSubmitted(false);
+          setInstitutionName('');
+          setInstitutionNameSubmitted(false);
+          setAcademicSystem('');
+          setAcademicSystemSubmitted(false);
           setStartingYear('');
           setStartingYearSubmitted(false);
           setEndingYear('');
           setEndingYearSubmitted(false);
-          setSemester('');
-          setSemesterSubmitted(false);
+          setNumberOfSemesters('');
+          setNumberOfSemestersSubmitted(false);
+          setDegreeLevel('');
+          setDegreeLevelSubmitted(false);
           setSelectedCourse('');
           setCourseSubmitted(false);
+          setCurrentYear('');
+          setCurrentYearSubmitted(false);
+          setCurrentSemester('');
+          setCurrentSemesterSubmitted(false);
+          setCurrentYearLevel('');
+          setCurrentYearLevelSubmitted(false);
           setAssistanceType('');
           setDswdAssistanceType('');
           setEducationalStep(0);
@@ -650,10 +903,26 @@ Guidelines:
       <DialogContent className="max-w-3xl w-full h-[90vh] flex flex-col p-0 !translate-x-[-50%] !translate-y-[-50%] !left-[50%] !top-[50%] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:!slide-out-to-left-0 data-[state=closed]:!slide-out-to-top-0 data-[state=open]:!slide-in-from-left-0 data-[state=open]:!slide-in-from-top-0">
 
         <DialogHeader className="px-6 pt-6 pb-4 border-b">
-          <DialogTitle className="flex items-center gap-2">
-            <MessageCircle className="h-6 w-6 text-primary" />
-            {t('assistanceCase')}
-          </DialogTitle>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <DialogTitle className="flex items-center gap-2">
+                <MessageCircle className="h-6 w-6 text-primary" />
+                {t('assistanceCase')}
+              </DialogTitle>
+            </div>
+            {/* {canGoBack() && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleBack}
+                className="flex items-center gap-1"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                {t('back') || 'Back'}
+              </Button>
+            )} */}
+          </div>
           <DialogDescription>{t('chatWithAssistant')}</DialogDescription>
         </DialogHeader>
 
@@ -751,6 +1020,11 @@ Guidelines:
                         className="justify-start bg-white hover:bg-primary hover:text-primary-foreground"
                         onClick={() => {
                           setWhoFor(getT('myself'));
+                          setAge('');
+                          setAgeSubmitted(false);
+                          setRelativeName('');
+                          setRelativeDob('');
+                          setRelativeInfoSubmitted(false);
                           addUserMessage(getT('myself'));
                           addBotMessage(getT('gotIt'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
@@ -769,6 +1043,11 @@ Guidelines:
                         className="justify-start bg-white hover:bg-primary hover:text-primary-foreground"
                         onClick={() => {
                           setWhoFor(getT('relative'));
+                          setAge('');
+                          setAgeSubmitted(false);
+                          setRelativeName('');
+                          setRelativeDob('');
+                          setRelativeInfoSubmitted(false);
                           addUserMessage(getT('relative'));
                           addBotMessage(getT('understand'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
@@ -787,8 +1066,8 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 2: Age */}
-          {step === 2 && !ageSubmitted && (
+          {/* Step 2: Age (for Myself) */}
+          {step === 2 && whoFor !== getT('relative') && !ageSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -844,6 +1123,72 @@ Guidelines:
             </div>
           )}
 
+          {/* Step 2 (Relative): Name, Age, DOB */}
+          {step === 2 && whoFor === getT('relative') && !relativeInfoSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full space-y-3">
+                    <p className="text-sm text-gray-900 mb-1">{t('enterRelativeDetails') || "Please enter your relative's details."}</p>
+                    <Input
+                      type="text"
+                      value={relativeName}
+                      onChange={(e) => setRelativeName(e.target.value)}
+                      placeholder={t('fullName') || 'Full name'}
+                      className="text-sm border-gray-300 focus:border-primary"
+                    />
+                   
+                    <Input
+                      type="date"
+                      value={relativeDob}
+                      onChange={(e) => {
+                        const dob = e.target.value;
+                        setRelativeDob(dob);
+                        if (dob) {
+                          const calculatedAge = calculateAge(dob);
+                          setAge(calculatedAge);
+                        }
+                      }}
+                      placeholder={t('dateOfBirth') || 'Date of birth'}
+                      className="text-sm border-gray-300 focus:border-primary"
+                    />
+                     <Input
+                      type="number"
+                      readOnly
+                      min="0"
+                      max="120"
+                      value={age}
+                      onChange={(e) => setAge(e.target.value)}
+                      placeholder={relativeDob ? t('age') || 'Age (auto-calculated)' : t('age') || 'Age'}
+                      className="text-sm border-gray-300 focus:border-primary"
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (relativeName.trim() && age && relativeDob) {
+                            setRelativeInfoSubmitted(true);
+                            addUserMessage(`${relativeName} / ${age} / ${relativeDob}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setStep(3);
+                              setRelativeInfoSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!relativeName.trim() || !age || !relativeDob}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Step 3: Municipality & Barangay */}
           {step === 3 && (!municipality || !barangay) && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
@@ -853,7 +1198,7 @@ Guidelines:
                   <div className="w-full space-y-3">
                     <p className="text-sm text-gray-900 mb-3">{t('selectMunicipality')}</p>
                     <SearchableSelect
-                      options={GetAllMunicipalities.map((m) => ({ value: m.name, label: m.name }))}
+                      options={GetAllMunicipalities.map((m,i) => ({   id: i, value: m.name, label: m.name }))}
                       value={municipality}
                       onValueChange={(value) => {
                         setMunicipality(value);
@@ -867,7 +1212,7 @@ Guidelines:
                       <>
                         <p className="text-sm text-gray-900 mb-3">{t('selectBarangay')}</p>
                         <SearchableSelect
-                          options={availableBarangays.map((b) => ({ value: b.name, label: b.name }))}
+                          options={availableBarangays.map((b,i) => ({   id: i, value: b.name, label: b.name }))}
                           value={barangay}
                           onValueChange={(value) => {
                             setBarangay(value);
@@ -929,7 +1274,7 @@ Guidelines:
                                 setStep(5);
                                 setServiceSubmitted(false);
                               }, 100);
-                            } else if (service.value === 'Burial Assistance (DSWD)') {
+                            } else if (service.value === 'Burial Assistance') {
                               addBotMessage(getT('perfect').replace('{service}', service.label), 500);
                               // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                               setTimeout(() => {
@@ -984,7 +1329,7 @@ Guidelines:
                         }}
                       >
                         <div className="flex flex-col items-start">
-                          <span className="font-semibold">Medicine (DSWD)</span>
+                          <span className="font-semibold">Medicine</span>
                         </div>
                       </Button>
                       <Button
@@ -1005,7 +1350,7 @@ Guidelines:
                         }}
                       >
                         <div className="flex flex-col items-start">
-                          <span className="font-semibold">Hospital (DOH / DSWD – rare)</span>
+                          <span className="font-semibold">Hospital</span>
                         </div>
                       </Button>
                     </div>
@@ -1036,7 +1381,7 @@ Guidelines:
                           addBotMessage(getT('thankYouForSharing'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setStep(6);
+                            setStep(7); // Go directly to AI generation (urgency will be auto-determined)
                           }, 100);
                         }
                       }}
@@ -1085,7 +1430,7 @@ Guidelines:
                             addBotMessage(getT('thankYouForSharing'), 500);
                             // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                              setStep(6);
+                              setStep(7); // Go directly to AI generation (urgency will be auto-determined)
                             }, 100);
                           }
                         }}
@@ -1094,11 +1439,11 @@ Guidelines:
                         {t('continue')}
                       </Button>
                     </div>
-                    {requiredDocs.length > 0 && !allDocumentsUploaded && (
+                    {/* {requiredDocs.length > 0 && !allDocumentsUploaded && (
                       <p className="text-xs text-amber-600 mt-2 text-right">
                         {t('pleaseUploadAllRequiredDocuments') || 'Please upload all required documents to continue'}
                       </p>
-                    )}
+                    )} */}
                   </div>
                 </div>
               </div>
@@ -1106,7 +1451,7 @@ Guidelines:
           )}
 
           {/* Step 5: Burial Assistance - Documents + Reason */}
-          {step === 5 && selectedService === 'Burial Assistance (DSWD)' && burialStep === 0 && (
+          {step === 5 && selectedService === 'Burial Assistance' && burialStep === 0 && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1126,7 +1471,7 @@ Guidelines:
                           addBotMessage(getT('thankYouForSharing'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setStep(6);
+                            setStep(7); // Go directly to AI generation (urgency will be auto-determined)
                           }, 100);
                         }
                       }}
@@ -1169,7 +1514,7 @@ Guidelines:
                           if (userReason.trim() && allDocumentsUploaded) {
                             addUserMessage(userReason);
                             addBotMessage(getT('thankYouForSharing'), 500);
-                            setStep(6);
+                            setStep(7); // Go directly to AI generation (urgency will be auto-determined)
                           }
                         }}
                         disabled={!userReason.trim() || !allDocumentsUploaded}
@@ -1177,11 +1522,11 @@ Guidelines:
                         {t('continue')}
                       </Button>
                     </div>
-                    {requiredDocs.length > 0 && !allDocumentsUploaded && (
+                    {/* {requiredDocs.length > 0 && !allDocumentsUploaded && (
                       <p className="text-xs text-amber-600 mt-2 text-right">
                         {t('pleaseUploadAllRequiredDocuments') || 'Please upload all required documents to continue'}
                       </p>
-                    )}
+                    )} */}
                   </div>
                 </div>
               </div>
@@ -1197,22 +1542,49 @@ Guidelines:
                   <div className="w-full">
                     <p className="text-sm text-gray-900 mb-3">Which school are you applying to?</p>
                     <SearchableSelect
-                      options={collageList.map((college) => ({
-                        value: college.college,
-                        label: college.college,
-                      }))}
+                      options={[
+                        ...collageList.map((m,i) => ({
+                          id: i,
+                          value: m.college, 
+                          label: m.college 
+                        }))
+                        
+                      ]}
                       value={selectedSchool}
                       onValueChange={(value) => {
                         setSelectedSchool(value);
                         if (value) {
                           setSchoolSubmitted(true);
                           addUserMessage(value);
-                          addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
+                          // Check if school is in collageList - if yes, auto-select CHED
+                          // If "Others" selected, auto-select DSWD
+                          if (value === 'Others') {
+                            // If "Others" selected, auto-select DSWD and ask for institution name
+                            setAssistanceType('DSWD');
+                            addBotMessage('DSWD (Educational Assistance) service selected automatically.', 500);
                           setTimeout(() => {
-                            setEducationalStep(1);
+                              setEducationalStep(1); // Ask for institution name
+                              setSchoolSubmitted(false);
+                            }, 100);
+                          } else {
+                            const isInList = collageList.some(col => col.college === value);
+                            if (isInList) {
+                              setAssistanceType('CHED');
+                              addBotMessage('CHED (Scholarship) service selected automatically.', 500);
+                              setTimeout(() => {
+                                setEducationalStep(2); // Skip institution name, go to academic system
+                                setSchoolSubmitted(false);
+                              }, 100);
+                            } else {
+                              // School not in list but not "Others" - auto-select CHED and ask for institution name
+                              setAssistanceType('CHED');
+                              addBotMessage('CHED (Scholarship) service selected automatically.', 500);
+                              setTimeout(() => {
+                                setEducationalStep(1); // Ask for institution name
                             setSchoolSubmitted(false);
                           }, 100);
+                            }
+                          }
                         }
                       }}
                       placeholder="Search and select school..."
@@ -1225,8 +1597,115 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 5: Educational Assistance - Starting Year Selection */}
-          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 1 && !startingYearSubmitted && (
+          {/* Step 5: Educational Assistance - Institution Name (for schools not in list) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 1 && !institutionNameSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Please enter the institution name:</p>
+                    <Input
+                      type="text"
+                      value={institutionName}
+                      onChange={(e) => setInstitutionName(e.target.value)}
+                      placeholder="Enter institution name"
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && institutionName.trim()) {
+                          e.preventDefault();
+                          setInstitutionNameSubmitted(true);
+                          addUserMessage(institutionName);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(2); // Go directly to academic system
+                            setInstitutionNameSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (institutionName.trim()) {
+                            setInstitutionNameSubmitted(true);
+                            addUserMessage(institutionName);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(2); // Go directly to academic system
+                              setInstitutionNameSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!institutionName.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Academic System Selection */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 2 && !academicSystemSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">What type of academic system are you enrolled in?</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${academicSystem === 'Semester' ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setAcademicSystem('Semester');
+                          addUserMessage('Semester System');
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(3);
+                            setAcademicSystemSubmitted(false);
+                          }, 100);
+                        }}
+                      >
+                        <div className="flex flex-col items-start">
+                          <span className="font-semibold">1️⃣ Semester System</span>
+                        </div>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${academicSystem === 'Annual' ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setAcademicSystem('Annual');
+                          addUserMessage('Annual System');
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(3);
+                            setAcademicSystemSubmitted(false);
+                          }, 100);
+                        }}
+                      >
+                        <div className="flex flex-col items-start">
+                          <span className="font-semibold">2️⃣ Annual System</span>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Starting Year Selection (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 3 && academicSystem === 'Semester' && !startingYearSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1247,7 +1726,7 @@ Guidelines:
                           addBotMessage(getT('gotIt'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setEducationalStep(2);
+                            setEducationalStep(4);
                             setStartingYearSubmitted(false);
                           }, 100);
                         }
@@ -1264,7 +1743,7 @@ Guidelines:
                             addBotMessage(getT('gotIt'), 500);
                             // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                              setEducationalStep(2);
+                              setEducationalStep(4);
                               setStartingYearSubmitted(false);
                             }, 100);
                           }
@@ -1280,8 +1759,8 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 5: Educational Assistance - Ending Year Selection */}
-          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 2 && !endingYearSubmitted && (
+          {/* Step 5: Educational Assistance - Ending Year Selection (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 4 && academicSystem === 'Semester' && !endingYearSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1302,7 +1781,7 @@ Guidelines:
                           addBotMessage(getT('gotIt'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setEducationalStep(3);
+                            setEducationalStep(5);
                             setEndingYearSubmitted(false);
                           }, 100);
                         }
@@ -1319,7 +1798,7 @@ Guidelines:
                             addBotMessage(getT('gotIt'), 500);
                             // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                              setEducationalStep(3);
+                              setEducationalStep(5);
                               setEndingYearSubmitted(false);
                             }, 100);
                           }
@@ -1335,30 +1814,29 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 5: Educational Assistance - Semester Selection (Master's) */}
-          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 3 && !semesterSubmitted && (
+          {/* Step 5: Educational Assistance - Number of Semesters (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 5 && academicSystem === 'Semester' && !numberOfSemestersSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
                   <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <div className="w-full">
-                    <p className="text-sm text-gray-900 mb-3">What semester? (Master's separate)</p>
+                    <p className="text-sm text-gray-900 mb-3">How many semesters do you have in one academic year?</p>
                     <Input
                       type="text"
-                      value={semester}
-                      onChange={(e) => setSemester(e.target.value)}
-                      placeholder="e.g., 1st Semester, 2nd Semester, Full Year, etc."
+                      value={numberOfSemesters}
+                      onChange={(e) => setNumberOfSemesters(e.target.value)}
+                      placeholder="e.g., 1, 2, etc."
                       className="text-sm border-gray-300 focus:border-primary"
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && semester.trim()) {
+                        if (e.key === 'Enter' && numberOfSemesters.trim()) {
                           e.preventDefault();
-                          setSemesterSubmitted(true);
-                          addUserMessage(`Semester: ${semester}`);
+                          setNumberOfSemestersSubmitted(true);
+                          addUserMessage(`Number of Semesters: ${numberOfSemesters}`);
                           addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setEducationalStep(4);
-                            setSemesterSubmitted(false);
+                            setEducationalStep(6);
+                            setNumberOfSemestersSubmitted(false);
                           }, 100);
                         }
                       }}
@@ -1368,18 +1846,17 @@ Guidelines:
                         type="button"
                         size="sm"
                         onClick={() => {
-                          if (semester.trim()) {
-                            setSemesterSubmitted(true);
-                            addUserMessage(`Semester: ${semester}`);
+                          if (numberOfSemesters.trim()) {
+                            setNumberOfSemestersSubmitted(true);
+                            addUserMessage(`Number of Semesters: ${numberOfSemesters}`);
                             addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                              setEducationalStep(4);
-                              setSemesterSubmitted(false);
+                              setEducationalStep(6);
+                              setNumberOfSemestersSubmitted(false);
                             }, 100);
                           }
                         }}
-                        disabled={!semester.trim()}
+                        disabled={!numberOfSemesters.trim()}
                       >
                         {t('continue')}
                       </Button>
@@ -1390,8 +1867,75 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 5: Educational Assistance - Course Selection */}
-          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 4 && !courseSubmitted && (
+          {/* Step 5: Educational Assistance - Degree Level Selection (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 6 && academicSystem === 'Semester' && !degreeLevelSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">What is your degree level?</p>
+                    <div className="grid grid-cols-1 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Bachelor\'s Degree' ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setDegreeLevel('Bachelor\'s Degree');
+                          addUserMessage('Bachelor\'s Degree');
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
+                          }, 100);
+                        }}
+                      >
+                        <span className="font-semibold">1️⃣ Bachelor's Degree</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Master\'s Degree' ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setDegreeLevel('Master\'s Degree');
+                          addUserMessage('Master\'s Degree');
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
+                          }, 100);
+                        }}
+                      >
+                        <span className="font-semibold">2️⃣ Master's Degree</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Doctorate (PhD)' ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setDegreeLevel('Doctorate (PhD)');
+                          addUserMessage('Doctorate (PhD)');
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
+                          }, 100);
+                        }}
+                      >
+                        <span className="font-semibold">3️⃣ Doctorate (PhD)</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Course Selection (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 7 && academicSystem === 'Semester' && !courseSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1412,7 +1956,7 @@ Guidelines:
                           addBotMessage(getT('gotIt'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setEducationalStep(5);
+                            setEducationalStep(8);
                             setCourseSubmitted(false);
                           }, 100);
                         }
@@ -1429,7 +1973,7 @@ Guidelines:
                             addBotMessage(getT('gotIt'), 500);
                             // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                              setEducationalStep(5);
+                              setEducationalStep(8);
                               setCourseSubmitted(false);
                             }, 100);
                           }
@@ -1445,92 +1989,385 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 5: Educational Assistance - Assistance Type Selection */}
-          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 5 && (
+          {/* Step 5: Educational Assistance - Current Year (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 8 && academicSystem === 'Semester' && !currentYearSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
                   <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <div className="w-full">
-                    <p className="text-sm text-gray-900 mb-3">Which type of educational assistance are you applying for?</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                    <p className="text-sm text-gray-900 mb-3">Which year are you currently in?</p>
+                    <Input
+                      type="text"
+                      value={currentYear}
+                      onChange={(e) => setCurrentYear(e.target.value)}
+                      placeholder="e.g., 1st Year, 2nd Year, 3rd Year, 4th Year, etc."
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && currentYear.trim()) {
+                          e.preventDefault();
+                          setCurrentYearSubmitted(true);
+                          addUserMessage(`Current Year: ${currentYear}`);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(9);
+                            setCurrentYearSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
                       <Button
                         type="button"
-                        variant="outline"
                         size="sm"
-                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${assistanceType === 'DSWD' ? 'bg-primary text-primary-foreground' : ''}`}
                         onClick={() => {
-                          setAssistanceType('DSWD');
-                          addUserMessage('DSWD (Educational Assistance)');
+                          if (currentYear.trim()) {
+                            setCurrentYearSubmitted(true);
+                            addUserMessage(`Current Year: ${currentYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(9);
+                              setCurrentYearSubmitted(false);
+                            }, 100);
+                          }
                         }}
+                        disabled={!currentYear.trim()}
                       >
-                        <div className="flex flex-col items-start">
-                          <span className="font-semibold">DSWD (Educational Assistance)</span>
-                          <span className="text-xs opacity-75 font-normal">Small amounts</span>
+                        {t('continue')}
+                      </Button>
                         </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Current Semester (Semester System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 9 && academicSystem === 'Semester' && !currentSemesterSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Which semester are you currently in?</p>
+                    <Input
+                      type="text"
+                      value={currentSemester}
+                      onChange={(e) => setCurrentSemester(e.target.value)}
+                      placeholder="e.g., 1st Semester, 2nd Semester, etc."
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && currentSemester.trim()) {
+                          e.preventDefault();
+                          setCurrentSemesterSubmitted(true);
+                          addUserMessage(`Current Semester: ${currentSemester}`);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(10); // Move to reason/documents
+                            setCurrentSemesterSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (currentSemester.trim()) {
+                            setCurrentSemesterSubmitted(true);
+                            addUserMessage(`Current Semester: ${currentSemester}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(10); // Move to reason/documents
+                              setCurrentSemesterSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!currentSemester.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Starting Year Selection (Annual System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 3 && academicSystem === 'Annual' && !startingYearSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Please enter your academic year - Starting Year:</p>
+                    <Input
+                      type="text"
+                      value={startingYear}
+                      onChange={(e) => setStartingYear(e.target.value)}
+                      placeholder="e.g., 2024, 2025, etc."
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && startingYear.trim()) {
+                          e.preventDefault();
+                          setStartingYearSubmitted(true);
+                          addUserMessage(`Starting Year: ${startingYear}`);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(4);
+                            setStartingYearSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (startingYear.trim()) {
+                            setStartingYearSubmitted(true);
+                            addUserMessage(`Starting Year: ${startingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                              setEducationalStep(4);
+                              setStartingYearSubmitted(false);
+                          }, 100);
+                          }
+                        }}
+                        disabled={!startingYear.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                        </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Ending Year Selection (Annual System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 4 && academicSystem === 'Annual' && !endingYearSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Please enter your academic year - Ending Year:</p>
+                    <Input
+                      type="text"
+                      value={endingYear}
+                      onChange={(e) => setEndingYear(e.target.value)}
+                      placeholder="e.g., 2028, 2029, etc."
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && endingYear.trim()) {
+                          e.preventDefault();
+                          setEndingYearSubmitted(true);
+                          addUserMessage(`Ending Year: ${endingYear}`);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(6);
+                            setEndingYearSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (endingYear.trim()) {
+                            setEndingYearSubmitted(true);
+                            addUserMessage(`Ending Year: ${endingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(6);
+                              setEndingYearSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!endingYear.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Degree Level Selection (Annual System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 6 && academicSystem === 'Annual' && !degreeLevelSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">What is your degree level?</p>
+                    <div className="grid grid-cols-1 gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Bachelor\'s Degree' ? 'bg-primary text-primary-foreground' : ''}`}
+                          onClick={() => {
+                          setDegreeLevel('Bachelor\'s Degree');
+                          addUserMessage('Bachelor\'s Degree');
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
+                            }, 100);
+                          }}
+                        >
+                        <span className="font-semibold">1️⃣ Bachelor's Degree</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Master\'s Degree' ? 'bg-primary text-primary-foreground' : ''}`}
+                          onClick={() => {
+                          setDegreeLevel('Master\'s Degree');
+                          addUserMessage('Master\'s Degree');
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
+                            }, 100);
+                          }}
+                        >
+                        <span className="font-semibold">2️⃣ Master's Degree</span>
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${assistanceType === 'CHED' ? 'bg-primary text-primary-foreground' : ''}`}
+                        className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${degreeLevel === 'Doctorate (PhD)' ? 'bg-primary text-primary-foreground' : ''}`}
                         onClick={() => {
-                          setAssistanceType('CHED');
-                          addUserMessage('CHED (Scholarship)');
-                          addBotMessage('This gives actual multi-year scholarship.', 500);
-                          // CHED doesn't need sub-selection, wait for bot message to complete (500ms delay + 800ms typing = 100ms) then move to next step
+                          setDegreeLevel('Doctorate (PhD)');
+                          addUserMessage('Doctorate (PhD)');
+                          addBotMessage(getT('gotIt'), 500);
                           setTimeout(() => {
-                            setEducationalStep(6);
+                            setEducationalStep(7);
+                            setDegreeLevelSubmitted(false);
                           }, 100);
                         }}
                       >
-                        <div className="flex flex-col items-start">
-                          <span className="font-semibold">CHED (Commission on Higher Education Scholarships)</span>
-                          <span className="text-xs opacity-75 font-normal">This gives actual multi-year scholarship</span>
-                        </div>
-                      </Button>
+                        <span className="font-semibold">3️⃣ Doctorate (PhD)</span>
+                        </Button>
                     </div>
-
-                    {/* DSWD Sub-options */}
-                    {assistanceType === 'DSWD' && (
-                      <div className="mt-3 space-y-2">
-                        <p className="text-xs text-gray-600 mb-2">(DSWD can only offer small amounts)</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className={`w-full justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${dswdAssistanceType === 'Thesis' ? 'bg-primary text-primary-foreground' : ''}`}
-                          onClick={() => {
-                            setDswdAssistanceType('Thesis');
-                            addUserMessage('Thesis Assistance');
-                            addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                            setTimeout(() => {
-                              setEducationalStep(6);
-                            }, 100);
-                          }}
-                        >
-                          1. Thesis Assistance
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className={`w-full justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${dswdAssistanceType === 'OJT' ? 'bg-primary text-primary-foreground' : ''}`}
-                          onClick={() => {
-                            setDswdAssistanceType('OJT');
-                            addUserMessage('On-The-Job Training Assistance');
-                            addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                            setTimeout(() => {
-                              setEducationalStep(6);
-                            }, 100);
-                          }}
-                        >
-                          2. On-The-Job Training Assistance
-                        </Button>
+                  </div>
+                </div>
+              </div>
                       </div>
                     )}
+
+          {/* Step 5: Educational Assistance - Course Selection (Annual System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 7 && academicSystem === 'Annual' && !courseSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Please enter your program/course name:</p>
+                    <Input
+                      type="text"
+                      value={selectedCourse}
+                      onChange={(e) => setSelectedCourse(e.target.value)}
+                      placeholder="e.g., BA Psychology, BS Education"
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && selectedCourse.trim()) {
+                          e.preventDefault();
+                          setCourseSubmitted(true);
+                          addUserMessage(selectedCourse);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(8);
+                            setCourseSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (selectedCourse.trim()) {
+                            setCourseSubmitted(true);
+                            addUserMessage(selectedCourse);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(8);
+                              setCourseSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!selectedCourse.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Educational Assistance - Current Year Level (Annual System) */}
+          {step === 5 && selectedService === 'Educational Assistance' && educationalStep === 8 && academicSystem === 'Annual' && !currentYearLevelSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Which year level are you currently in?</p>
+                    <Input
+                      type="text"
+                      value={currentYearLevel}
+                      onChange={(e) => setCurrentYearLevel(e.target.value)}
+                      placeholder="e.g., 1st Year, 2nd Year, 3rd Year, 4th Year, etc."
+                      className="text-sm border-gray-300 focus:border-primary"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && currentYearLevel.trim()) {
+                          e.preventDefault();
+                          setCurrentYearLevelSubmitted(true);
+                          addUserMessage(`Current Year Level: ${currentYearLevel}`);
+                          addBotMessage(getT('gotIt'), 500);
+                          setTimeout(() => {
+                            setEducationalStep(10); // Move to reason/documents
+                            setCurrentYearLevelSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                    />
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (currentYearLevel.trim()) {
+                            setCurrentYearLevelSubmitted(true);
+                            addUserMessage(`Current Year Level: ${currentYearLevel}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(10); // Move to reason/documents
+                              setCurrentYearLevelSubmitted(false);
+                            }, 100);
+                          }
+                        }}
+                        disabled={!currentYearLevel.trim()}
+                      >
+                        {t('continue')}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1540,8 +2377,8 @@ Guidelines:
           {/* Step 5: Reason + Documents (for all services except Medical and Burial Assistance, or after educational steps) */}
           {step === 5 &&
             selectedService !== 'Medical Assistance' &&
-            selectedService !== 'Burial Assistance (DSWD)' &&
-            (selectedService !== 'Educational Assistance' || educationalStep === 6) && (
+            selectedService !== 'Burial Assistance' &&
+            (selectedService !== 'Educational Assistance' || educationalStep === 10) && (
               <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1567,15 +2404,26 @@ Guidelines:
                       }}
                     />
 
-                    {/* Required Documents */}
-                    {selectedService && requiredDocs.length > 0 && (
+                    {/* Documents (Required + Optional) */}
+                    {selectedService && allDocs.length > 0 && (
                       <div className="mt-4">
-                        <p className="text-sm text-gray-900 mb-3">{t('uploadRequiredDocuments')}</p>
+                        <p className="text-sm text-gray-900 mb-3">
+                          {selectedService === 'Educational Assistance' 
+                            ? 'Please upload the required documents (optional documents are marked)'
+                            : t('uploadRequiredDocuments')}
+                        </p>
                         <div className="space-y-2">
-                          {requiredDocs.map((document) => (
+                          {allDocs.map((document) => {
+                            const isRequired = document.required !== false;
+                            return (
                               <div key={document.file_type} className="border border-gray-100 rounded-lg p-3 bg-white">
                               <div className="flex items-center justify-between mb-2">
-                                <span className="font-medium text-sm text-gray-900">{document.file_type}</span>
+                                  <span className="font-medium text-sm text-gray-900">
+                                    {document.file_type}
+                                    {!isRequired && (
+                                      <span className="ml-2 text-xs text-gray-500 font-normal">(Optional)</span>
+                                    )}
+                                  </span>
                                 {uploadStatus[document.file_type] === 'success' && (
                                   <span className="text-green-600 text-xs flex items-center gap-1">
                                     <CheckCircle className="h-3 w-3" />
@@ -1595,7 +2443,8 @@ Guidelines:
                                 className="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                               />
                             </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -1610,7 +2459,7 @@ Guidelines:
                             addBotMessage(getT('thankYouForSharing'), 500);
                               // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                               setTimeout(() => {
-                            setStep(6);
+                            setStep(7); // Go directly to AI generation (urgency will be auto-determined)
                               }, 100);
                           }
                         }}
@@ -1619,51 +2468,11 @@ Guidelines:
                         {t('continue')}
                       </Button>
                     </div>
-                    {requiredDocs.length > 0 && !allDocumentsUploaded && (
+                    {/* {requiredDocs.length > 0 && !allDocumentsUploaded && (
                       <p className="text-xs text-amber-600 mt-2 text-right">
                         {t('pleaseUploadAllRequiredDocuments') || 'Please upload all required documents to continue'}
                       </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step 6: Urgency */}
-          {step === 6 && !urgency && (
-            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
-              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
-                <div className="flex items-start gap-2">
-                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="text-sm text-gray-900 mb-3">{t('howUrgentIsThis')}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {URGENCY_LEVELS.map((level) => (
-                        <Button
-                          key={level.value}
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className={`justify-start bg-white hover:bg-primary hover:text-primary-foreground text-xs ${urgency === level.value ? `${level.color} text-white` : ''
-                            }`}
-                          onClick={() => {
-                            setUrgency(level.value);
-                            addUserMessage(level.label);
-                            addBotMessage(getT('noted').replace('{urgency}', level.label), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                            setTimeout(() => {
-                            setStep(7);
-                            }, 100);
-                          }}
-                        >
-                          <div className="flex flex-col items-start">
-                            <span className="font-semibold">{level.label}</span>
-                            <span className="text-xs opacity-90">{level.description}</span>
-                          </div>
-                        </Button>
-                      ))}
-                    </div>
+                    )} */}
                   </div>
                 </div>
               </div>
@@ -1683,10 +2492,22 @@ Guidelines:
                         <span className="text-gray-600">{t('whoIsThisFor')}:</span>
                         <span className="font-medium">{whoFor}</span>
                       </div>
+                      {whoFor === getT('relative') && relativeName && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">{t('fullName') || 'Full name'}:</span>
+                          <span className="font-medium">{relativeName}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-gray-600">{t('age')}:</span>
                         <span className="font-medium">{age}</span>
                       </div>
+                      {whoFor === getT('relative') && relativeDob && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">{t('dateOfBirth') || 'Date of birth'}:</span>
+                          <span className="font-medium">{relativeDob}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-gray-600">{t('municipality')}:</span>
                         <span className="font-medium">{municipality}</span>
@@ -1701,18 +2522,24 @@ Guidelines:
                           {SERVICES.find((s) => s.value === selectedService)?.label ?? selectedService}
                         </span>
                       </div>
-                      {selectedService === 'Medical Assistance' && medicalAssistanceType && (
+                      {/* {selectedService === 'Medical Assistance' && medicalAssistanceType && (
                         <div className="flex justify-between">
                           <span className="text-gray-600">Medical Type:</span>
                           <span className="font-medium">{medicalAssistanceType}</span>
                         </div>
-                      )}
+                      )} */}
                       {selectedService === 'Educational Assistance' && (
                         <>
-                          {selectedSchool && (
+                          {(selectedSchool || institutionName) && (
                             <div className="flex justify-between">
-                              <span className="text-gray-600">School:</span>
-                              <span className="font-medium">{selectedSchool}</span>
+                              <span className="text-gray-600">School/Institution:</span>
+                              <span className="font-medium">{selectedSchool === 'Others' ? institutionName : selectedSchool}</span>
+                            </div>
+                          )}
+                          {academicSystem && (
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Academic System:</span>
+                              <span className="font-medium">{academicSystem}</span>
                             </div>
                           )}
                           {startingYear && (
@@ -1727,19 +2554,43 @@ Guidelines:
                               <span className="font-medium">{endingYear}</span>
                             </div>
                           )}
-                          {semester && (
+                          {academicSystem === 'Semester' && numberOfSemesters && (
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Semester:</span>
-                              <span className="font-medium">{semester}</span>
+                              <span className="text-gray-600">Number of Semesters:</span>
+                              <span className="font-medium">{numberOfSemesters}</span>
+                            </div>
+                          )}
+                          {degreeLevel && (
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Degree Level:</span>
+                              <span className="font-medium">{degreeLevel}</span>
                             </div>
                           )}
                           {selectedCourse && (
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Course:</span>
+                              <span className="text-gray-600">Course/Program:</span>
                               <span className="font-medium">{selectedCourse}</span>
                             </div>
                           )}
-                          {assistanceType && (
+                          {academicSystem === 'Semester' && currentYear && (
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Current Year:</span>
+                              <span className="font-medium">{currentYear}</span>
+                            </div>
+                          )}
+                          {academicSystem === 'Semester' && currentSemester && (
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Current Semester:</span>
+                              <span className="font-medium">{currentSemester}</span>
+                            </div>
+                          )}
+                          {academicSystem === 'Annual' && currentYearLevel && (
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Current Year Level:</span>
+                              <span className="font-medium">{currentYearLevel}</span>
+                            </div>
+                          )}
+                          {/* {assistanceType && (
                             <div className="flex justify-between">
                               <span className="text-gray-600">Assistance Type:</span>
                               <span className="font-medium">
@@ -1748,13 +2599,13 @@ Guidelines:
                                 {assistanceType === 'CHED' && ' (Scholarship)'}
                               </span>
                             </div>
-                          )}
+                          )} */}
                         </>
                       )}
-                      <div className="flex justify-between">
+                      {/* <div className="flex justify-between">
                         <span className="text-gray-600">{t('howUrgentIsThis')}:</span>
                         <span className="font-medium">{urgency}</span>
-                      </div>
+                      </div> */}
                     </div>
 
                     {!generating && (
@@ -1792,28 +2643,6 @@ Guidelines:
                   <div className="w-full">
                     <p className="text-sm text-gray-900 mb-3">{t('reviewCaseDetails')}</p>
                     <div className="space-y-3 bg-white rounded-lg p-3 border border-gray-100">
-                      <div className="space-y-1">
-                        <Label htmlFor="case_title" className="text-xs font-semibold text-gray-700">
-                          {t('caseTitle')}
-                        </Label>
-                        <Input
-                          id="case_title"
-                          value={aiData.case_title}
-                          onChange={(e) => setAiData((prev) => ({ ...prev, case_title: e.target.value }))}
-                          className="text-sm h-9"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="case_reason" className="text-xs font-semibold text-gray-700">
-                          {t('reason')}
-                        </Label>
-                        <Input
-                          id="case_reason"
-                          value={aiData.case_reason}
-                          onChange={(e) => setAiData((prev) => ({ ...prev, case_reason: e.target.value }))}
-                          className="text-sm h-9"
-                        />
-                      </div>
                       <div className="space-y-1">
                         <Label htmlFor="case_summary" className="text-xs font-semibold text-gray-700">
                           {t('caseSummary')}
@@ -1886,11 +2715,27 @@ Guidelines:
         <div className="border-t border-gray-100 p-4 bg-gray-50">
           <div className="space-y-2">
             <Progress value={progressPercentage} className="h-2" />
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {canGoBack() && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBack}
+                    className="flex items-center gap-1"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    {t('back') || 'Back'}
+                  </Button>
+                )}
+              </div>
+              <div className="flex items-center gap-4 text-xs text-gray-500">
               <span>{Math.round(progressPercentage)}% Complete</span>
               <span>
                 Step {step + 1} of {TOTAL_STEPS}
               </span>
+              </div>
             </div>
           </div>
         </div>

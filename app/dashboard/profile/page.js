@@ -964,11 +964,11 @@ console.log("profileDataToSend",profileDataToSend);
                   {t('viewMyCases')}
                 </Button>
               </Link>
-              <Link href="/dashboard/assistance" className="block">
+              {/* <Link href="/dashboard/assistance" className="block">
                 <Button variant="outline" className="w-full justify-start">
                   {t('createNewCase')}
                 </Button>
-              </Link>
+              </Link> */}
             </CardContent>
           </Card>
         </div>
