@@ -9,7 +9,7 @@ const languageOptions = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸' },
   { code: 'fil', name: 'Filipino', nativeName: 'Filipino', flag: '🇵🇭' },
   { code: 'ceb', name: 'Cebuano', nativeName: 'Cebuano', flag: '🇵🇭' },
-  { code: 'mny', name: 'Manobo', nativeName: 'Manobo', flag: '🇵🇭' },
+  // { code: 'mny', name: 'Manobo', nativeName: 'Manobo', flag: '🇵🇭' },
 ];
 
 const LanguageSelectorDropdown = ({ className = '' }) => {
