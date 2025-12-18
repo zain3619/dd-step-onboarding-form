@@ -137,7 +137,7 @@ export default function DashboardLayout({ children }) {
 
       {/* Enhanced Sidebar */}
       <div className={`
-        fixed inset-y-0 left-0 z-50 w-64 h-screen xl:w-72 bg-blue-800 shadow-2xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 lg:flex-shrink-0
+        fixed inset-y-0 left-0 z-50 w-64 h-screen xl:w-72 bg-[#001A8B] shadow-2xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 lg:flex-shrink-0
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         <div className="flex items-center justify-between h-16 px-6 xl:px-8 border-b border-blue-600">

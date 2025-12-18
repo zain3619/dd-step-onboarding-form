@@ -158,7 +158,7 @@ console.log("Fetch notifications",profile)
                 >
                   <div className="flex items-start  space-x-2">
                     <div className="flex-shrink-0 mt-2">
-                      <UserCircle className="h-7 w-7 text-blue-500" />
+                      <UserCircle className="h-7 w-7 text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between">

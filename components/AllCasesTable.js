@@ -76,7 +76,7 @@ const AllCasesTable = ({
               <p className="text-sm text-gray-500">{t('createFirstCase')}</p>
               {showCreateButton && (
                 <Link href={createButtonHref} className="inline-block mt-4">
-                  <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Button type="button">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('createCase')}
                   </Button>

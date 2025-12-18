@@ -397,8 +397,9 @@ export default function LandingPage() {
   
         <section className="my-20 pt-16 bg-[#3056D3] text-white relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Statistics Cards as Tabs */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+                      
+{/* Statistics Cards as Tabs */}
+<div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
               <div 
                 className={`rounded-lg p-6 text-center shadow-lg cursor-pointer transition-all duration-300 ${
                   activeTab === 'scholars' 
@@ -444,69 +445,67 @@ export default function LandingPage() {
                 <div className="font-medium">{t('socialPrograms')}</div>
               </div>
             </div>
-
           {/* Dynamic Content Based on Active Tab */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div className="pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-10 lg:gap-12">
+            
+            <div className="pb-8 sm:pb-10 md:pb-12 order-2 lg:order-1">
               {activeTab === 'scholars' && (
                 <>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('scholarshipPrograms')}</h2>
-                  <p className="text-lg mb-8 text-blue-100 leading-relaxed">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-5 md:mb-6">{t('scholarshipPrograms')}</h2>
+                  <p className="text-base sm:text-lg mb-6 sm:mb-7 md:mb-8 text-blue-100 leading-relaxed">
                     {t('scholarshipDescription')}
                   </p>
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                  <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-7 md:mb-8">
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('academicExcellenceScholarships')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('academicExcellenceScholarships')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('financialNeedBasedAssistance')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('financialNeedBasedAssistance')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('vocationalTrainingScholarships')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('vocationalTrainingScholarships')}</p>
                     </div>
                   </div>
-                  <p className="text-lg text-blue-100 leading-relaxed">
-                    {t('scholarshipBeneficiaries')}
-                  </p>
+                  
                 </>
               )}
 
               {activeTab === 'projects' && (
                 <>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('infrastructureProjects')}</h2>
-                   <p className="text-lg mb-8 text-blue-100 leading-relaxed">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-5 md:mb-6">{t('infrastructureProjects')}</h2>
+                   <p className="text-base sm:text-lg mb-6 sm:mb-7 md:mb-8 text-blue-100 leading-relaxed">
                      {t('infrastructureDescription')}
                    </p>
-                   <div className="space-y-4 mb-8">
-                     <div className="flex items-start space-x-3">
-                       <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                         <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                   <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-7 md:mb-8">
+                     <div className="flex items-start space-x-2 sm:space-x-3">
+                       <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                         <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                        </div>
-                       <p className="text-blue-100">{t('roadConstructionRehabilitation')}</p>
+                       <p className="text-sm sm:text-base text-blue-100">{t('roadConstructionRehabilitation')}</p>
                      </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('schoolBuildingConstruction')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('schoolBuildingConstruction')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('healthcareFacilityImprovements')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('healthcareFacilityImprovements')}</p>
                     </div>
                   </div>
-                  <p className="text-lg text-blue-100 leading-relaxed">
+                  <p className="text-base sm:text-lg text-blue-100 leading-relaxed">
                     {t('infrastructureProjectsCompleted')}
                   </p>
                 </>
@@ -514,31 +513,31 @@ export default function LandingPage() {
 
               {activeTab === 'legislations' && (
                 <>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('legislativeAchievements')}</h2>
-                  <p className="text-lg mb-8 text-blue-100 leading-relaxed">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-5 md:mb-6">{t('legislativeAchievements')}</h2>
+                  <p className="text-base sm:text-lg mb-6 sm:mb-7 md:mb-8 text-blue-100 leading-relaxed">
                     {t('legislativeAchievementsDescription')}
                   </p>
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                  <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-7 md:mb-8">
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('educationReformBills')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('educationReformBills')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('healthcareAccessLaws')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('healthcareAccessLaws')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('socialProtectionMeasures')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('socialProtectionMeasures')}</p>
                     </div>
                   </div>
-                  <p className="text-lg text-blue-100 leading-relaxed">
+                  <p className="text-base sm:text-lg text-blue-100 leading-relaxed">
                     {t('legislativeImpact')}
                   </p>
                 </>
@@ -546,46 +545,48 @@ export default function LandingPage() {
 
               {activeTab === 'socialPrograms' && (
                 <>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('socialProgramsTitle')}</h2>
-                  <p className="text-lg mb-8 text-blue-100 leading-relaxed">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-5 md:mb-6">{t('socialProgramsTitle')}</h2>
+                  <p className="text-base sm:text-lg mb-6 sm:mb-7 md:mb-8 text-blue-100 leading-relaxed">
                     {t('socialProgramsDescription')}
                   </p>
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                  <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-7 md:mb-8">
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('communityHealthPrograms')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('communityHealthPrograms')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('seniorCitizenBenefits')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('seniorCitizenBenefits')}</p>
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                        <div className="w-2 h-2 bg-[#3056D3] rounded-full"></div>
+                    <div className="flex items-start space-x-2 sm:space-x-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3056D3] rounded-full"></div>
                       </div>
-                      <p className="text-blue-100">{t('youthDevelopmentInitiatives')}</p>
+                      <p className="text-sm sm:text-base text-blue-100">{t('youthDevelopmentInitiatives')}</p>
                     </div>
                   </div>
-                  <p className="text-lg text-blue-100 leading-relaxed">
+                  <p className="text-base sm:text-lg text-blue-100 leading-relaxed">
                     {t('socialProgramsServing')}
                   </p>
                 </>
               )}
             </div>
 
-            <div className="relative">
-              <div className="absolute bottom-0 right-5">
-                <Image
-                  src="/images/cheeno-almario.png"
-                  alt="Congressman Cheeno Almario"
-                  width={500}
-                  height={500}
-                  className="rounded-lg"
-                />
+            <div className="hidden lg:block relative order-2 lg:order-2 min-h-[200px] sm:min-h-[300px] md:min-h-[400px] lg:min-h-[500px]">
+              <div className="absolute inset-0 flex items-center justify-center lg:items-end lg:justify-end lg:bottom-0 lg:right-5">
+                <div className="w-full max-w-[250px] sm:max-w-[300px] md:max-w-[350px] lg:max-w-[400px] xl:max-w-[500px] mx-auto lg:mx-0">
+                  <Image
+                    src="/images/cheeno-almario.png"
+                    alt="Congressman Cheeno Almario"
+                    width={500}
+                    height={500}
+                    className="w-full h-auto rounded-lg object-contain"
+                  />
+                </div>
               </div>
             </div>
           </div>
