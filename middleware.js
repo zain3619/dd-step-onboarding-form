@@ -1,24 +1,17 @@
 import { withAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
 
-// Note: localStorage is not available in middleware as it runs on the server
-// We'll need to use cookies or other server-side storage mechanisms instead
+// Route definitions (consolidated to avoid duplication)
+const PUBLIC_ROUTES = ["/", "/signin", "/signup"]
+const PROTECTED_ROUTES = ["/dashboard", "/create-profile"]
 
 export default withAuth(
   function middleware(req) {
     const token = req.nextauth.token
     const { pathname } = req.nextUrl
-    
-    // Check for hasProfile cookie as a fallback
-    const hasProfileCookie = req.cookies.get('hasProfile')?.value 
   
-    // Public routes that don't require authentication
-    const publicRoutes = ["/", "/signin", "/signup", "/api/otp-generate"]
-    const isPublicRoute = publicRoutes.includes(pathname)
-
-    // Protected routes that require authentication
-    const protectedRoutes = ["/dashboard", "/create-profile"]
-    const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route))
+    const isPublicRoute = PUBLIC_ROUTES.includes(pathname)
+    const isProtectedRoute = PROTECTED_ROUTES.some((route) => pathname.startsWith(route))
 
     // If user is not authenticated and trying to access protected routes
     if (!token && isProtectedRoute) {
@@ -29,9 +22,8 @@ export default withAuth(
 
     // If user is authenticated
     if (token) {
-      // Determine if user has a profile - check token first, then cookie as fallback
-      // Also check if profile exists in the token as an additional verification
-      const userHasProfile = token.hasProfile === true || hasProfileCookie === 'true' || !!token.profile
+      // Determine if user has a profile - use token as source of truth
+      const userHasProfile = token.hasProfile === true
       
       // If user has no profile and is not on create-profile page, redirect to create-profile
       if (!userHasProfile && pathname !== "/create-profile") {
@@ -57,14 +49,12 @@ export default withAuth(
         const { pathname } = req.nextUrl
 
         // Allow access to public routes without token
-        const publicRoutes = ["/", "/signin", "/signup"]
-        if (publicRoutes.includes(pathname)) {
+        if (PUBLIC_ROUTES.includes(pathname)) {
           return true
         }
 
         // Require token for protected routes
-        const protectedRoutes = ["/dashboard", "/create-profile"]
-        if (protectedRoutes.some((route) => pathname.startsWith(route))) {
+        if (PROTECTED_ROUTES.some((route) => pathname.startsWith(route))) {
           return !!token
         }
 

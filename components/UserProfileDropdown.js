@@ -52,15 +52,20 @@ export default function UserProfileDropdown() {
     <Popover open={isOpen} onOpenChange={setIsOpen} className="py-0">
       <PopoverTrigger asChild>
         <Button
-          variant="link"
-          className="flex items-center space-x-2 px-0 py-0 rounded-lg cursor-pointer transition-colors"
+          variant="ghost"
+          size="sm"
+          className={`relative w-12 h-12 p-0 rounded-full bg-white border-2 border-gray-600 shadow-sm transition-all duration-200 ${
+            isOpen 
+              ? 'bg-gray-50 border-gray-300 shadow-md scale-105' 
+              : 'hover:bg-gray-50 hover:shadow-md hover:scale-105 hover:border-gray-300'
+          }`}
         >
-          <div className="flex items-center">
+          <div className="relative flex items-center justify-center w-full h-full overflow-hidden">
             {hasProfilePicture ? (
               <img
                 src={`https://portal.digitaldistrict.ph${profilePicture}`}
                 alt={displayName}
-                className="w-10 h-10 rounded-full object-cover border-2 border-blue-500"
+                className="w-full h-full rounded-full object-cover"
                 onError={(e) => {
                   e.target.style.display = 'none';
                   e.target.nextSibling.style.display = 'flex';
@@ -68,15 +73,13 @@ export default function UserProfileDropdown() {
               />
             ) : null}
             <div
-              className={`w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center ${
+              className={`w-full h-full bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center ${
                 hasProfilePicture ? 'hidden' : ''
               }`}
             >
               <User className="h-4 w-4 text-white" />
             </div>
-           
           </div>
-       
         </Button>
       </PopoverTrigger>
 
@@ -89,7 +92,7 @@ export default function UserProfileDropdown() {
                 <img
                   src={`https://portal.digitaldistrict.ph${profilePicture}`}
                   alt={displayName}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-blue-500"
+                  className="w-14 h-14 rounded-full object-cover border-2 border-blue-500"
                   onError={(e) => {
                     e.target.style.display = 'none';
                     e.target.nextSibling.style.display = 'flex';

@@ -1,6 +1,5 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../lib/auth-config";
-import { updateUserState } from "../../lib/user-state";
 
 const FRAPPE_BACKEND_URL = process.env.NEXT_PUBLIC_FRAPPE_URL || "https://portal.digitaldistrict.ph";
 
@@ -114,7 +113,6 @@ export default async function handler(req, res) {
         details: frappeData.message || "Unknown error",
       });
     }
-//    await updateUserState(userEmail, session);
     console.log('✅ Profile updated successfully:', frappeData);
       return res.status(200).json({
       success: true,

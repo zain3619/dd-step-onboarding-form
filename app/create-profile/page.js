@@ -254,22 +254,7 @@ export default function CreateProfilePage() {
           user: currentState.user
         });
 
-        // Set a cookie to indicate profile creation success
-        document.cookie = `hasProfile=true; path=/; max-age=${60 * 60 * 24 * 30}`; // 30 days
-
-        // Call the setup-frappe-cookies API to ensure all cookies are properly set
-        await fetch("/api/setup-frappe-cookies", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            sid: session.user.sid,
-            hasProfile: true,
-            profileData: result.profile
-          }),
-        });
+        // Profile is already updated in store and session, no need for cookies
 
         toast.success("Profile created successfully!");
 

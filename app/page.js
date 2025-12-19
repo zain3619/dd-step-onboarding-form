@@ -1,8 +1,7 @@
 "use client"
 
 import { useSession } from "next-auth/react"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,20 +14,10 @@ import { Search, Users, FileText, Calendar, MapPin } from "lucide-react"
 import Image from "next/image"
 export default function LandingPage() {
   const { data: session, status } = useSession()
-  const router = useRouter()
-    const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('scholars');
 
-  useEffect(() => {
-    // Redirect authenticated users based on profile status
-    if (status === "authenticated" && session?.user) {
-      if (session.user.hasProfile === false) {
-        router.push("/create-profile")
-      } else if (session.user.hasProfile === true) {
-        router.push("/dashboard")
-      }
-    }
-  }, [session, status, router])
+  // Redirects are handled by middleware, no need for client-side redirects here
 
   if (status === "loading") {
     return (

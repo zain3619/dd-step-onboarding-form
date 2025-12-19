@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { User, Upload, X } from 'lucide-react';
 import { t } from '@/lib/translations';
-
 export default function ProfilePictureUpload({ currentImage, onImageChange, className = '' }) {
 
   const [isUploading, setIsUploading] = useState(false);
@@ -74,6 +73,7 @@ export default function ProfilePictureUpload({ currentImage, onImageChange, clas
 
   const handleRemoveImage = () => {
     onImageChange(null, null);
+   
     setError(null);
   };
 
@@ -123,14 +123,13 @@ export default function ProfilePictureUpload({ currentImage, onImageChange, clas
             variant="outline"
             size="sm"
             disabled={isUploading}
-            className="flex items-center"
+            className="flex items-center" 
           >
             <Upload className="mr-2 h-4 w-4" />
-            {isUploading ? t('uploading') : t('uploadImage')}
+            {isUploading ? t("uploading") : t("uploadImage")}
           </Button>
         </div>
         {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
-        <p className="text-xs text-gray-500 mt-2">{t('recommendedImageSize')}</p>
       </div>
     </div>
   );

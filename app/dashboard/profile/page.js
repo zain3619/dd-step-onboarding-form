@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { ArrowLeft, User, Mail, Phone, MapPin, Edit, Save, X, Loader2, Calendar, Home, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import ProfilePictureUpload from '@/components/ProfilePictureUpload';
@@ -29,9 +27,8 @@ import { useSession, signOut, signIn } from 'next-auth/react';
 
 
 export default function ProfilePage() {
-      const { data: session, update } = useSession();
+      const { data: session } = useSession();
       const { setProfile } = useUserStore();
-  const router = useRouter();
   
   const STEPS = [
     { id: 1, title: t('personalDetails'), icon: User },
@@ -85,7 +82,8 @@ const profile  = userData.profile;
   };
 
   useEffect(() => {
-    if (profile) {
+    // When profile changes (from fresh API fetch), update form data
+    if (profile && !isEditing) {
       const formattedData = {
         // Personal Details
         first_name: profile.first_name || '',
@@ -119,7 +117,7 @@ const profile  = userData.profile;
         setAvailableBarangays(getBarangaysByMunicipality(formattedData.municipality));
       }
     }
-  }, [session,userData]);
+  }, [profile, isEditing]);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -162,7 +160,6 @@ const profile  = userData.profile;
       if (profilePictureUrl) {
         profileDataToSend.picture = profilePictureUrl;
       }
-console.log("profileDataToSend",profileDataToSend);
 
 
       const response = await fetch('/api/update-profile', {
@@ -186,56 +183,88 @@ console.log("profileDataToSend",profileDataToSend);
           setProfilePicturePreview(savedPictureUrl);
         }
         
-        // Update the user store with the new profile data
-        console.log('Updating profile in localStorage:', data.profile);
-        if (data.success && data.profile) {
-          
-          // First update the profile separately to ensure it's properly updated
-          useUserStore.getState().setProfile(data.profile);
-          
-          // Create updated user object with the new profile data
-          const updatedUser = {
-            ...session.user,
-            hasProfile: true,
-            profile: data.profile
-          };
-          
-          // Then update the user store with the complete user data
-          useUserStore.getState().setUser(updatedUser);
-          
-          // Force localStorage update by accessing the store state
-          const currentState = useUserStore.getState();
-          console.log('Updated store state:', { 
-            hasProfile: currentState.hasProfile, 
-            profile: currentState.profile 
-          });
-          
-          // Set a cookie to indicate profile update success
-          document.cookie = `hasProfile=true; path=/; max-age=${60*60*24*30}`; // 30 days
-          
-          // Call the setup-frappe-cookies API to ensure all cookies are properly set
-          await fetch("/api/setup-frappe-cookies", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              sid: session.user.sid,
-              hasProfile: true,
-              profileData: data.profile
-            }),
-          });
-          
-          // Update NextAuth session with new profile to keep session.user in sync
-          await update({
-            user: {
-              ...session.user,
-              hasProfile: true,
-              profile: data.profile,
+        // After successful update, refetch fresh profile from API
+        // This ensures we have the latest data from the server, not just what was returned
+        if (data.success) {
+          try {
+            // Refetch fresh profile from API
+            const refetchResult = await useUserStore.getState().refreshProfile();
+            
+            if (refetchResult?.success && refetchResult.profile) {
+              const freshProfile = refetchResult.profile;
+              
+              // Update formData with the fresh profile data
+              const updatedFormData = {
+                first_name: freshProfile.first_name || '',
+                middle_name: freshProfile.middle_name || '',
+                last_name: freshProfile.last_name || '',
+                suffix: freshProfile.suffix || '',
+                date_of_birth: freshProfile.date_of_birth || '',
+                age: calculateAge(freshProfile.date_of_birth) || freshProfile.age || '',
+                gender: freshProfile.gender || '',
+                marital_status: freshProfile.marital_status || '',
+                religion: freshProfile.religion || '',
+                phone_number: freshProfile.phone_number || '',
+                user_email: freshProfile.user_email || session.user.email,
+                address: freshProfile.address || '',
+                municipality: freshProfile.municipality || '',
+                barangay: freshProfile.barangay || '',
+                precinct_number: freshProfile.precinct_number || '',
+                designation: freshProfile.designation || ''
+              };
+              setFormData(updatedFormData);
+              
+              // Update available barangays based on municipality
+              if (updatedFormData.municipality) {
+                setAvailableBarangays(getBarangaysByMunicipality(updatedFormData.municipality));
+              }
+              
+              // Update profile picture preview if exists
+              if (freshProfile.picture) {
+                setProfilePicturePreview(freshProfile.picture);
+                setProfilePictureUrl(freshProfile.picture);
+              }
+            } else {
+              // Fallback to returned data if refetch fails
+              if (data.profile) {
+                const updatedFormData = {
+                  first_name: data.profile.first_name || '',
+                  middle_name: data.profile.middle_name || '',
+                  last_name: data.profile.last_name || '',
+                  suffix: data.profile.suffix || '',
+                  date_of_birth: data.profile.date_of_birth || '',
+                  age: calculateAge(data.profile.date_of_birth) || data.profile.age || '',
+                  gender: data.profile.gender || '',
+                  marital_status: data.profile.marital_status || '',
+                  religion: data.profile.religion || '',
+                  phone_number: data.profile.phone_number || '',
+                  user_email: data.profile.user_email || session.user.email,
+                  address: data.profile.address || '',
+                  municipality: data.profile.municipality || '',
+                  barangay: data.profile.barangay || '',
+                  precinct_number: data.profile.precinct_number || '',
+                  designation: data.profile.designation || ''
+                };
+                setFormData(updatedFormData);
+                
+                if (updatedFormData.municipality) {
+                  setAvailableBarangays(getBarangaysByMunicipality(updatedFormData.municipality));
+                }
+              }
             }
-          });
-          
-          // Session updated; store and cookies already reflect the latest profile
+          } catch (refetchError) {
+            console.error('Failed to refetch profile:', refetchError);
+            // Continue with returned data if refetch fails
+            if (data.profile) {
+              useUserStore.getState().setProfile(data.profile);
+              const updatedUser = {
+                ...session.user,
+                hasProfile: true,
+                profile: data.profile
+              };
+              useUserStore.getState().setUser(updatedUser);
+            }
+          }
         }
         
         setTimeout(() => setSuccess(false), 3000);
@@ -324,55 +353,11 @@ console.log("profileDataToSend",profileDataToSend);
     }
   };
 
-//   if (userLoading) {
-//     return (
-//       <div className="container mx-auto px-4 py-8">
-//         <Card>
-//           <CardContent className="flex flex-col items-center justify-center py-12">
-//             <Loader2 className="h-8 w-8 animate-spin mb-4" />
-//             <p className="text-gray-600">{t('loadingProfile')}</p>
-//           </CardContent>
-//         </Card>
-//       </div>
-//     );
-//   }
-
-//   if (userError) {
-//     return (
-//       <div className="container mx-auto px-4 py-8">
-//         <Card>
-//           <CardContent className="flex flex-col items-center justify-center py-12">
-//             <User className="h-12 w-12 text-red-400 mb-4" />
-//             <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('profileError')}</h3>
-//             <p className="text-gray-600 text-center mb-4">{t('failedToLoadUserProfile')}</p>
-//             <Link href="/dashboard">
-//               <Button variant="outline">
-//                 <ArrowLeft className="mr-2 h-4 w-4" />
-//                 {t('backToDashboard')}
-//               </Button>
-//             </Link>
-//           </CardContent>
-//         </Card>
-//       </div>
-//     );
-//   }
-
   return (
     <div className="container mx-auto px-2 py-4">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-4">
-          {/* <Link href="/dashboard">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>
-          </Link> */}
-          <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('profile')}</h1>
-          <p className="text-gray-600">{t('manageAccountInformation')}</p>
-        </div>
-        </div>
+      <div className="flex items-center justify-end mb-4">
+       
         
         {!isEditing ? (
           <Button onClick={() => setIsEditing(true)}>
@@ -595,14 +580,16 @@ console.log("profileDataToSend",profileDataToSend);
                               setFieldErrors(prev => ({ ...prev, marital_status: null }));
                             }
                           }}>
+                         
                             <SelectTrigger className={fieldErrors.marital_status ? 'border-red-500' : ''}>
                               <SelectValue placeholder={t('selectMaritalStatus')} />
                             </SelectTrigger>
                             <SelectContent>
+
                               <SelectItem value="Single">{t('single')}</SelectItem>
                               <SelectItem value="Married">{t('married')}</SelectItem>
-                              <SelectItem value="Divorced">{t('divorced')}</SelectItem>
                               <SelectItem value="Widowed">{t('widowed')}</SelectItem>
+                              <SelectItem value="Unspecified">{t('unspecified')}</SelectItem>
                             </SelectContent>
                           </Select>
                           {fieldErrors.marital_status && (
@@ -893,35 +880,7 @@ console.log("profileDataToSend",profileDataToSend);
 
         {/* Account Summary */}
         <div className="space-y-6">
-          {/* Profile Picture Display */}
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('profilePicture')}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center space-y-4">
-              <div className="relative">
-                {profilePicturePreview || profile?.picture ? (
-                  <img 
-                    src={"https://portal.digitaldistrict.ph"+profilePicturePreview || "https://portal.digitaldistrict.ph"+profile?.picture} 
-                    alt={displayName}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-gray-200"
-                    onError={(e) => {
-                      e.target.style.display = 'none';
-                      e.target.nextSibling.style.display = 'flex';
-                    }}
-                  />
-                ) : null}
-                <div className={`w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center border-4 border-gray-200 ${(profilePicturePreview || profile?.picture) ? 'hidden' : ''}`}>
-                  <User className="h-12 w-12 text-white" />
-                </div>
-              </div>
-              <div className="text-center">
-                <p className="text-sm font-medium text-gray-900">{displayName}</p>
-                <p className="text-xs text-gray-500">{userEmail}</p>
-              </div>
-            </CardContent>
-          </Card>
-          
+         
           <Card>
             <CardHeader>
               <CardTitle>{t('accountSummary')}</CardTitle>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useLanguage, LANGUAGES } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Globe, ChevronDown, Check } from 'lucide-react';
 import { t } from '@/lib/translations';
 
@@ -9,7 +9,6 @@ const languageOptions = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸' },
   { code: 'fil', name: 'Filipino', nativeName: 'Filipino', flag: '🇵🇭' },
   { code: 'ceb', name: 'Cebuano', nativeName: 'Cebuano', flag: '🇵🇭' },
-  // { code: 'mny', name: 'Manobo', nativeName: 'Manobo', flag: '🇵🇭' },
 ];
 
 const LanguageSelectorDropdown = ({ className = '' }) => {

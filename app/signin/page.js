@@ -69,25 +69,6 @@ export default function SignInPage() {
       if (result?.error) {
         setError("Google sign-in failed. Please try again.");
       } else {
-        try {
-          const cookieResponse = await fetch("/api/setup-frappe-cookies", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              setCookieHeader: result.setCookieHeader,
-              userData: result.user,
-            }),
-          });
-
-          if (cookieResponse.ok) {
-            console.log("🍪 Frappe cookies set successfully");
-          }
-        } catch (cookieError) {
-          console.error("Failed to set Frappe cookies:", cookieError);
-        }
-
         const session = await getSession();
         if (session?.user?.hasProfile === false) {
           router.push("/create-profile");
@@ -114,21 +95,6 @@ export default function SignInPage() {
       if (result?.error) {
         setError("Facebook sign-in failed. Please try again.");
       } else {
-        try {
-          const cookieResponse = await fetch("/api/setup-frappe-cookies", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-
-          if (cookieResponse.ok) {
-            console.log("🍪 Frappe cookies set successfully");
-          }
-        } catch (cookieError) {
-          console.error("Failed to set Frappe cookies:", cookieError);
-        }
-
         const session = await getSession();
         if (session?.user?.hasProfile === false) {
           router.push("/create-profile");

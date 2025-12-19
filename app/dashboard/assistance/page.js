@@ -2,29 +2,25 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Plus, Loader2, Calendar, Clock, AlertCircle, CheckCircle, FileText, Eye } from 'lucide-react';
+import { Plus, Calendar, Clock, AlertCircle, CheckCircle, FileText, Eye } from 'lucide-react';
 import { useUserStore } from '@/lib/store';
 import { t } from '@/lib/translations';
 import CreateCasePage from './cases/create/page';
 
 export default function AssistancePage() {
-  const [loading, setLoading] = useState(true);
+
   const [cases, setCases] = useState([]);
   const [casesLoading, setCasesLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const userData = useUserStore();
-  const displayName = userData.profile?.full_name;
-  const userEmail = userData.profile?.user_email;
+
   const profile = userData.profile;
 
-  // Fetch cases when profile is available
-  useEffect(() => {
-    if (profile?.name) {
-      fetchCases(profile.name);
-    }
-  }, []);
+
+
 
   const fetchCases = async (profileName) => {
   
@@ -45,10 +41,16 @@ export default function AssistancePage() {
       console.error('Failed to fetch cases:', error);
     } finally {
       setCasesLoading(false);
-      setLoading(false);
+   
     }
   };
-
+  useEffect(() => {
+    console.log("profile", profile);
+    if (profile?.name) {
+      fetchCases(profile.name);
+    }
+  }, [profile]);
+ 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
       case 'completed':
@@ -99,9 +101,40 @@ export default function AssistancePage() {
       {/* Cases Section */}
       <div className="space-y-4 sm:space-y-6">
         {casesLoading ? (
-          <div className="flex justify-center items-center py-8">
-            <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin" />
-            <span className="ml-2 text-sm sm:text-base">{t('loadingYourCases')}</span>
+          <div className="grid grid-cols-1 gap-4 sm:gap-6">
+            {[1,2].map((index) => (
+              <Card key={index} >
+                <CardHeader>
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-6 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </div>
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-5/6" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-3 border-t border-gray-100 gap-2">
+                      <Skeleton className="h-4 w-32" />
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-8 w-24" />
+                        <Skeleton className="h-10 w-28" />
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : cases.length === 0 ? (
           <Card>
@@ -132,7 +165,7 @@ export default function AssistancePage() {
                         {caseItem.case_title || t('untitledCase')}
                       </CardTitle>
                       <CardDescription className="mt-1 text-sm">
-                        {t('service')}: {caseItem.selected_service || t('notSpecified')}
+                        {t('services')}: {caseItem.selected_service || t('notSpecified')}
                       </CardDescription>
                     </div>
                     <div

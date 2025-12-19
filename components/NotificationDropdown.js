@@ -3,11 +3,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { t } from '@/lib/translations';
 import { useUserStore } from '@/lib/store';
 import { Bell, UserCircle } from 'lucide-react';
 import moment from 'moment';
-
 import { useRouter } from 'next/navigation';
 const NotificationDropdown = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,14 +15,10 @@ const NotificationDropdown = () => {
   const buttonRef = useRef(null);
 
   const router = useRouter();
-   const userData = useUserStore();
-  // Get display name from profile or user data
-  const displayName = userData.profile?.full_name;
-  const userEmail = userData.profile?.user_email;
+  const userData = useUserStore();
   const profile = userData.profile;
-  // Fetch notifications
+
   const fetchNotifications = async () => {
-console.log("Fetch notifications",profile)
     try {
       const response = await fetch('/api/fetch-notification', {
         method: 'POST',
@@ -36,7 +30,6 @@ console.log("Fetch notifications",profile)
 
       const data = await response.json();
       if (data.success) {
-        console.log('Fetched notifications:', data);
         setNotifications(data.notifications || []);
       }
     } catch (error) {
@@ -46,17 +39,13 @@ console.log("Fetch notifications",profile)
     }
   };
 
-
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 120000); // Fetch notifications every 2 minutes
+    const interval = setInterval(fetchNotifications, 120000);
 
     return () => clearInterval(interval);
   }, [profile]);
 
-  // Removed automatic fetch on dropdown open - notifications are now fetched only via 2-minute interval
-
-  // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -75,10 +64,7 @@ console.log("Fetch notifications",profile)
     };
   }, []);
 
-  // Handle marking notification as read
   const handleNotificationClick = async (notificationId) => {
-    console.log('mark-notification-read', notificationId);
-
     try {
       const response = await fetch('/api/mark-notification-read', {
         method: 'POST',
@@ -89,101 +75,133 @@ console.log("Fetch notifications",profile)
       });
 
       const data = await response.json();
-      console.log("mark-notification-read", data);
-
-    
+      if (data.success) {
         fetchNotifications();
-      
+      }
     } catch (error) {
       console.error('Error marking notification as read:', error);
     }
   };
 
- const unreadCount = notifications.filter(n => n.notification_read === 0).length;
+  const unreadCount = notifications.filter(n => n.notification_read === 0).length;
 
   const handleRowClick = (caseItem) => {
-
     router.push(`/dashboard/assistance/cases/${caseItem}`);
-
   };
   return (
     <div className="relative">
       {/* Notification Button */}
       <Button
         ref={buttonRef}
-       variant="link"
+        variant="ghost"
         size="sm"
-        className="relative  rounded-full cursor-pointer transition-colors hover:bg-gray-100"
+        className={`relative w-8 h-8 p-0 rounded-full bg-white border border-gray-200 shadow-sm transition-all duration-200 ${
+          isOpen 
+            ? 'bg-gray-50 border-gray-300 shadow-md scale-105' 
+            : 'hover:bg-gray-50 hover:shadow-md hover:scale-105 hover:border-gray-300'
+        }`}
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="Notifications"
       >
-        <Bell className="h-6 w-6 text-gray-600" />
-
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
-        )}
+        <div className="relative flex items-center justify-center w-full h-full">
+          <Bell className={`h-5 w-5 transition-colors duration-200 ${
+            isOpen ? 'text-primary' : 'text-gray-600'
+          }`} />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </div>
       </Button>
 
       {/* Dropdown */}
       {isOpen && (
         <Card
           ref={dropdownRef}
-          className="absolute right-0 py-2 w-80 bg-white border border-gray-200 rounded-lg shadow-lg z-80 max-h-100 overflow-hidden"
+          className="absolute right-0 mt-2 w-96 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 border-b border-gray-100">
-            <h3 className="text-base font-semibold text-gray-900">Notifications</h3>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
+              {unreadCount > 0 && (
+                <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs font-medium rounded-full">
+                  {unreadCount} new
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 mt-2 overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
             {loading ? (
-              <div className="p-6 text-center text-gray-500">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                <p>Loading notifications...</p>
+              <div className="p-8 text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 mb-3">
+                  <div className="animate-spin rounded-full h-8 w-8 border-3 border-primary border-t-transparent"></div>
+                </div>
+                <p className="text-sm text-gray-500">Loading notifications...</p>
               </div>
             ) : notifications.length === 0 ? (
-              <div className="p-6 text-center text-gray-500">
-                <Bell className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                <p>No notifications</p>
+              <div className="p-8 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                  <Bell className="h-8 w-8 text-gray-400" />
+                </div>
+                <p className="text-sm font-medium text-gray-900 mb-1">No notifications</p>
+                <p className="text-xs text-gray-500">You're all caught up!</p>
               </div>
             ) : (
-              notifications.map((notification) => (
-                <div
-                  key={notification.name}
-                  className={`px-3 py-2 border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer ${notification.notification_read === 0 ? 'bg-blue-50' : ''
+              <div className="divide-y divide-gray-100">
+                {notifications.map((notification) => (
+                  <div
+                    key={notification.name}
+                    className={`group relative px-5 py-4 transition-all duration-200 cursor-pointer ${
+                      notification.notification_read === 0
+                        ? 'bg-primary/5 hover:bg-primary/10 border-l-4 border-l-primary'
+                        : 'hover:bg-gray-50'
                     }`}
-                  onClick={() => handleNotificationClick(notification.name)}
-                >
-                  <div className="flex items-start  space-x-2">
-                    <div className="flex-shrink-0 mt-2">
-                      <UserCircle className="h-7 w-7 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between">
-                        <div onClick={() => handleRowClick(notification?.assistance_id)} className="flex-1 ">
+                    onClick={() => handleNotificationClick(notification.name)}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`flex-shrink-0 mt-0.5 p-2 rounded-lg transition-colors ${
+                        notification.notification_read === 0
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-gray-100 text-gray-400'
+                      }`}>
+                        <UserCircle className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1 min-w-0" onClick={(e) => {
+                        e.stopPropagation();
+                        handleRowClick(notification?.assistance_id);
+                      }}>
+                        <div className="flex items-start justify-between gap-2">
                           <p
-                            className={`text-sm font-normal ${notification.notification_read === 0
+                            className={`text-sm font-semibold leading-tight ${
+                              notification.notification_read === 0
                                 ? 'text-gray-900'
                                 : 'text-gray-700'
-                              }`}
+                            }`}
                           >
-                            {notification.title}{' '}
-
+                            {notification.title}
                           </p>
-                          <p className="text-sm flex justify-between items-center text-gray-600 mt-1">
-                            <span className="line-clamp-1">{notification.message}</span>
-                            <span className="text-xs flex whitespace-nowrap text-gray-400">
-                              {moment(notification.creation).fromNow().replace(/^in\s|\sago$/g, '')}
-                            </span>
-                          </p>
+                          {notification.notification_read === 0 && (
+                            <div className="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-1.5"></div>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600 line-clamp-2 mb-2 leading-relaxed">
+                          {notification.message}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-gray-400 font-medium">
+                            {moment(notification.creation).format('DD/MM/YYYY HH:mm')}
+                          </span>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
         </Card>

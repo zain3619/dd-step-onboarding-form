@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "../../lib/auth-config"
-import { getToken } from "next-auth/jwt"
+
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -35,15 +35,10 @@ export default async function handler(req, res) {
     })
 
     const data = await response.json()
-    console.log("📋 Profile refresh response:", JSON.stringify(data, null, 2))
 
     const hasProfile = response.ok && data.data && data.data.length > 0
     const profile = hasProfile ? data.data[0] : null
 
-    // The session token will be updated client-side using the update() method from useSession()
-    // We don't need to update it here as that would require more complex JWT manipulation
-    
-    // Return the updated profile information
     return res.status(200).json({
       success: true,
       hasProfile: hasProfile,

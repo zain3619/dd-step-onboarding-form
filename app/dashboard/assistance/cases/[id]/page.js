@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,34 +11,55 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useUserStore } from '@/lib/store';
 import { t } from '@/lib/translations';
-import { ArrowLeft, Loader2, Calendar, FileText, User, AlertCircle, CheckCircle, Clock, Save, Upload, Dock, DockIcon } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, FileText, AlertCircle, CheckCircle, Clock, Save, DockIcon } from 'lucide-react';
 import Link from 'next/link';
-import moment from 'moment/moment';
+import moment from 'moment';
 export default function CaseDetailsPage() {
   const params = useParams();
-  const router = useRouter();
   const caseId = params.id;
   const [caseData, setCaseData] = useState(null);
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [selectedFiles, setSelectedFiles] = useState([]);
   const [assistanceData, setAssistanceData] = useState([]);
   const userData = useUserStore();
-  // Get display name from profile or user data
-  const displayName = userData.profile?.full_name ;
-  const userEmail = userData.profile?.user_email ;
-const profile  = userData.profile;
-  useEffect(() => {
-    if (profile) {
-      fetchCaseDetails(profile?.name);
+  const profile = userData.profile;
 
-
+  const fetchCaseDetails = async (profileName) => {
+    try {
+      const response = await fetch('/api/case-details', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ profileName, caseId }),
+      });
+      const data = await response.json();
+      if (data.success && data.case) {
+        setCaseData(data.case);
+        setAssistanceData(data?.case?.assistance_requests_reasons || []);
+        setFormData({
+          case_title: data.case.case_title || '',
+          case_summary: data.case.case_summary || '',
+          reason: data.case.reason || ''
+        });
+      } else {
+        setError('caseNotFoundOrAccessDenied');
+      }
+    } catch (error) {
+      setError('failedToFetchCaseDetails');
+    } finally {
+      setLoading(false);
     }
-  }, [caseId]);
+  };
+
+  useEffect(() => {
+    if (profile?.name) {
+      fetchCaseDetails(profile.name);
+    }
+  }, [caseId, profile?.name]);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -45,53 +67,6 @@ const profile  = userData.profile;
       [field]: value
     }));
     if (successMessage) setSuccessMessage('');
-  };
-
-  const handleFileSelect = (event) => {
-    const files = Array.from(event.target.files);
-    setSelectedFiles(files);
-  };
-
-  const handleFileUpload = async () => {
-    if (selectedFiles.length === 0) {
-      setError(t('pleaseSelectFiles'));
-      return;
-    }
-
-    setUploading(true);
-    setError('');
-    setSuccessMessage('');
-
-    try {
-      const formData = new FormData();
-      selectedFiles.forEach((file, index) => {
-        formData.append(`file_${index}`, file);
-      });
-      formData.append('caseId', caseId);
-      formData.append('profileName', profile?.name);
-
-      const response = await fetch('/api/upload-documents', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccessMessage(t('filesUploadedSuccessfully', { count: selectedFiles.length }));
-        setSelectedFiles([]);
-        await fetchCaseDetails(profile?.name);
-        const fileInput = document.getElementById('file-upload');
-        if (fileInput) fileInput.value = '';
-      } else {
-        setError(data.message || t('failedToUploadFiles'));
-      }
-    } catch (error) {
-      console.error('Failed to upload files:', error);
-      setError(t('failedToUploadFiles'));
-    } finally {
-      setUploading(false);
-    }
   };
 
   const validateForm = () => {
@@ -160,40 +135,9 @@ const profile  = userData.profile;
         setError(data.message || 'failedToUpdateCase');
       }
     } catch (error) {
-      console.error('Failed to update case:', error);
       setError('failedToUpdateCase');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const fetchCaseDetails = async (profileName) => {
-    console.log("caseData?????????",profileName); 
-    try {
-      const response = await fetch('/api/case-details', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ profileName, caseId }),
-      });
-      const data = await response.json();
-      if (data.success && data.case) {
-        setCaseData(data.case);
-        setAssistanceData(data?.case?.assistance_requests_reasons || []);
-        setFormData({
-          case_title: data.case.case_title || '',
-          case_summary: data.case.case_summary || '',
-          reason: data.case.reason || ''
-        });
-      } else {
-        setError('caseNotFoundOrAccessDenied');
-      }
-    } catch (error) {
-      console.error('Failed to fetch case details:', error);
-      setError('failedToFetchCaseDetails');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -216,18 +160,125 @@ const profile  = userData.profile;
     }
   };
 
-  if ( loading) {
+  if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-center items-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" />
-          <span className="ml-2">{t('loadingCaseDetails')}</span>
+      <div className="container mx-auto px-2 sm:px-0 lg:px-0 pb-4">
+        {/* Header Skeleton */}
+        <div className="flex items-center justify-end mb-4">
+          <Skeleton className="h-10 w-32" />
+        </div>
+
+        {/* Main Layout Skeleton */}
+        <div className="flex flex-col lg:grid lg:grid-cols-5 gap-6 lg:gap-4">
+          {/* Decision Details Skeleton */}
+          <div className="order-4 lg:order-2 lg:col-span-2">
+            <Card className="border border-gray-200 rounded-lg bg-white shadow-sm">
+              <CardHeader>
+                <Skeleton className="h-6 w-40" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-4 w-24 ml-auto" />
+                </div>
+                <div className="border-t border-dashed border-gray-300 my-2"></div>
+                <div className="space-y-2">
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-4 w-24 ml-auto" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Case Details Skeleton */}
+          <div className="order-2 lg:order-1 lg:col-span-3">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <Skeleton className="h-6 w-32" />
+                  <Skeleton className="h-6 w-20 rounded-full" />
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Documents Skeleton */}
+          <div className="order-3 lg:col-span-5">
+            <Card>
+              <CardHeader>
+                <Skeleton className="h-6 w-48" />
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {[1, 2, 3].map((index) => (
+                    <div key={index} className="flex items-center p-3 border rounded-lg">
+                      <Skeleton className="h-8 w-8 rounded" />
+                      <div className="flex-1 ml-3 space-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Timeline Skeleton */}
+          <div className="order-4 lg:col-span-5">
+            <Card>
+              <CardHeader>
+                <Skeleton className="h-6 w-32" />
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3">
+                    <Skeleton className="w-2 h-2 rounded-full mt-2" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-40" />
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <Skeleton className="w-2 h-2 rounded-full mt-2" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="h-3 w-40" />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     );
   }
-
- 
 
   if (error) {
     return (
@@ -291,12 +342,10 @@ const profile  = userData.profile;
       )}
 
       {/* Header with Save Button */}
-      <div className="flex items-center justify-end mb-4 ">
-      
+      <div className="flex items-center justify-end mb-4">
         <Button 
           onClick={handleSave} 
           disabled={saving}
-          
         >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -464,39 +513,9 @@ const profile  = userData.profile;
                 </div>
               )}
               
-              {(!caseData.attachments || caseData.attachments.length === 0) && selectedFiles.length === 0 && (
+              {(!caseData.attachments || caseData.attachments.length === 0) && (
                 <p className="text-center text-gray-500 text-sm py-4">{t('noDocumentsUploaded')}</p>
               )}
-
-              {/* Upload New Documents */}
-              {/* <div className="space-y-2">
-                <Label htmlFor="file-upload">{t('uploadNewDocuments')}</Label>
-                <Input
-                  id="file-upload"
-                  type="file"
-                  multiple
-                 
-                  onChange={handleFileSelect}
-                  className="mt-1"
-                />
-                {selectedFiles.length > 0 && (
-                  <p className="text-xs text-gray-500">
-                    {t('selectedFilesCount', { count: selectedFiles.length }) || `${selectedFiles.length} files selected`}
-                  </p>
-                )}
-                <Button 
-                  onClick={handleFileUpload} 
-                  disabled={uploading || selectedFiles.length === 0}
-                  className="w-full sm:w-auto bg-green-600 hover:bg-green-700"
-                >
-                  {uploading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Upload className="mr-2 h-4 w-4" />
-                  )}
-                  {uploading ? t('uploading') : t('uploadDocuments')}
-                </Button>
-              </div>  */}
             </CardContent>
           </Card>
         </div>

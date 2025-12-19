@@ -17,8 +17,7 @@ import {
   Sun,
   Moon,
   Sunrise,
-  Loader2,
-  TimerIcon
+  Loader2
 } from 'lucide-react';
 import { useEffect, useState } from "react"
 import { useUserStore } from '@/lib/store';
@@ -29,12 +28,10 @@ export default function DashboardPage() {
   const { data: session } = useSession()
   const { language } = useLanguage()
   const [greeting, setGreeting] = useState('');
-  const [timeIcon, setTimeIcon] = useState(Sun);
+  const [greetingIcon, setGreetingIcon] = useState(Sun);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
  const userData = useUserStore();
-  // Get display name from profile or user data
-  const displayName = userData.profile?.full_name ;
-  const userEmail = userData.profile?.user_email ;
+
 const profile  = userData.profile;
 
   const [cases, setCases] = useState([]);
@@ -78,13 +75,13 @@ const profile  = userData.profile;
     const hour = new Date().getHours();
     if (hour < 12) {
       setGreeting('goodMorning');
-      setTimeIcon(Sunrise);
+      setGreetingIcon(Sunrise);
     } else if (hour < 18) {
       setGreeting('goodAfternoon');
-      setTimeIcon(Sun);
+      setGreetingIcon(Sun);
     } else {
       setGreeting('goodEvening');
-      setTimeIcon(Moon);
+      setGreetingIcon(Moon);
     }
   }, [t]);
  useEffect(() => {
@@ -143,22 +140,9 @@ const profile  = userData.profile;
 
     fetchCases();
   }, [profile]);
-  const handleSignOut = async () => {
-    // Clear all custom cookies before signing out
-    document.cookie = "profileData=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "hasProfile=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    
-    await signOut({ callbackUrl: "/" })
-  }
+  
 
   const user = session?.user
-  const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-    : user?.email?.[0]?.toUpperCase() || "U"
  const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
       case 'completed':
@@ -183,7 +167,10 @@ const profile  = userData.profile;
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-24 -translate-x-24"></div>
         <div className="relative ">
           <div className="flex items-center space-x-3 mb-4">
-            <TimerIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-200" />
+            {greetingIcon && (() => {
+              const IconComponent = greetingIcon;
+              return <IconComponent className="h-6 w-6 sm:h-8 sm:w-8 text-blue-200" />;
+            })()}
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t(`${greeting}`)}, {profile?.first_name || t('user')}!</h1>
           </div>
           <p className="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl">
