@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useSession, signIn } from "next-auth/react";
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronLeft, ChevronRight, Loader2, User, Calendar, Briefcase } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, User, Calendar, Briefcase, CheckCircle2, AlertCircle, Info, Phone, MapPin, Home } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -37,6 +37,7 @@ export default function CreateProfilePage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [fieldErrors, setFieldErrors] = useState({});
   const [availableBarangays, setAvailableBarangays] = useState([]);
+  const [stepTransition, setStepTransition] = useState(false);
   const [formData, setFormData] = useState({
     first_name: "",
     middle_name: "",
@@ -176,7 +177,15 @@ export default function CreateProfilePage() {
 
     return errors;
   };
-  const [SubmitData, setSubmitData] = useState(false)
+  const [SubmitData, setSubmitData] = useState(false);
+
+  // Handle step transitions with animation
+  useEffect(() => {
+    setStepTransition(true);
+    const timer = setTimeout(() => setStepTransition(false), 300);
+    return () => clearTimeout(timer);
+  }, [currentStep]);
+
   const handleNext = () => {
     const errors = validateStep(currentStep);
     if (Object.keys(errors).length > 0) {
@@ -186,16 +195,21 @@ export default function CreateProfilePage() {
     }
 
     if (currentStep < STEPS.length) {
+      setStepTransition(true);
+      setTimeout(() => {
       setCurrentStep(currentStep + 1);
+      }, 150);
     }
   };
 
   const handlePrevious = () => {
     if (currentStep > 1) {
-
+      setStepTransition(true);
+      setTimeout(() => {
       setCurrentStep(currentStep - 1);
       setFieldErrors({});
-      setSubmitData(false)
+        setSubmitData(false);
+      }, 150);
     }
   };
 
@@ -256,8 +270,6 @@ export default function CreateProfilePage() {
 
         // Profile is already updated in store and session, no need for cookies
 
-        toast.success("Profile created successfully!");
-
         toast.success("Profile created successfully! Redirecting to dashboard...");
 
         // Add a small delay to ensure cookies are set before redirecting
@@ -278,10 +290,13 @@ export default function CreateProfilePage() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <div className="text-center space-y-4">
+          <div className="relative">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary/20 border-t-primary mx-auto"></div>
+            <div className="absolute inset-0 animate-ping rounded-full h-12 w-12 border-2 border-primary/30"></div>
+          </div>
+          <p className="text-muted-foreground font-medium">Loading your profile...</p>
         </div>
       </div>
     );
@@ -293,93 +308,125 @@ export default function CreateProfilePage() {
   }
 
   const renderStepContent = () => {
+    const stepClass = stepTransition ? "opacity-0 translate-x-4 transition-all duration-300" : "opacity-100 translate-x-0 transition-all duration-300";
+    
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className={`space-y-4 sm:space-y-6 ${stepClass}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="first_name" className="text-sm font-medium text-gray-700">First Name *</Label>
+                <Label htmlFor="first_name" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="w-4 h-4 text-primary" />
+                  First Name <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="first_name"
                   value={formData.first_name}
                   onChange={(e) => handleInputChange("first_name", e.target.value)}
-                  className={`h-10 ${fieldErrors.first_name ? "border-red-500" : ""}`}
+                  className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.first_name ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
                   placeholder="Enter your first name"
                 />
                 {fieldErrors.first_name && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.first_name}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.first_name}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="middle_name" className="text-sm font-medium text-gray-700">Middle Name</Label>
+                <Label htmlFor="middle_name" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="w-4 h-4 text-gray-400" />
+                  Middle Name
+                </Label>
                 <Input
                   id="middle_name"
                   value={formData.middle_name}
                   onChange={(e) => handleInputChange("middle_name", e.target.value)}
-                  className="h-10"
-                  placeholder="Enter your middle name"
+                  className="h-11 text-sm sm:text-base focus-visible:ring-primary transition-all"
+                  placeholder="Enter your middle name (optional)"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="last_name" className="text-sm font-medium text-gray-700">Last Name *</Label>
+                <Label htmlFor="last_name" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="w-4 h-4 text-primary" />
+                  Last Name <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="last_name"
                   value={formData.last_name}
                   onChange={(e) => handleInputChange("last_name", e.target.value)}
-                  className={`h-10 ${fieldErrors.last_name ? "border-red-500" : ""}`}
+                  className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.last_name ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
                   placeholder="Enter your last name"
                 />
                 {fieldErrors.last_name && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.last_name}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.last_name}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="suffix" className="text-sm font-medium text-gray-700">Suffix</Label>
+                <Label htmlFor="suffix" className="text-sm font-semibold text-gray-800">Suffix</Label>
                 <Input
                   id="suffix"
                   value={formData.suffix}
                   onChange={(e) => handleInputChange("suffix", e.target.value)}
-                  placeholder="Jr., Sr., III, etc."
-                  className="h-10"
+                  placeholder="Jr., Sr., III, etc. (optional)"
+                  className="h-11 text-sm sm:text-base focus-visible:ring-primary transition-all"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="date_of_birth" className="text-sm font-medium text-gray-700">Date of Birth *</Label>
+                <Label htmlFor="date_of_birth" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-primary" />
+                  Date of Birth <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="date_of_birth"
                   type="date"
                   value={formData.date_of_birth}
                   onChange={(e) => handleInputChange("date_of_birth", e.target.value)}
-                  className={`h-10 ${fieldErrors.date_of_birth ? "border-red-500" : ""}`}
+                  max={new Date().toISOString().split('T')[0]}
+                  className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.date_of_birth ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
                 />
                 {fieldErrors.date_of_birth && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.date_of_birth}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.date_of_birth}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="age" className="text-sm font-medium text-gray-700">Age</Label>
+                <Label htmlFor="age" className="text-sm font-semibold text-gray-800">Age</Label>
+                <div className="relative">
                 <Input
                   id="age"
                   value={formData.age}
                   readOnly
-                  className="bg-gray-50 h-10"
+                  className="h-11 text-sm sm:text-base bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200 text-gray-700 font-medium cursor-not-allowed"
                   placeholder="Auto-calculated"
                 />
+                  {formData.age && (
+                    <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" />
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="gender" className="text-sm font-medium text-gray-700">Gender *</Label>
+                <Label htmlFor="gender" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="w-4 h-4 text-primary" />
+                  Gender <span className="text-red-500">*</span>
+                </Label>
                 <Select value={formData.gender} onValueChange={(value) => handleInputChange("gender", value)}>
-                  <SelectTrigger className={`h-10 ${fieldErrors.gender ? "border-red-500" : ""}`}>
+                  <SelectTrigger className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.gender ? "border-red-500 focus:ring-red-500" : "focus:ring-primary"}`}>
                     <SelectValue placeholder="Select gender" />
                   </SelectTrigger>
                   <SelectContent>
@@ -389,24 +436,33 @@ export default function CreateProfilePage() {
                   </SelectContent>
                 </Select>
                 {fieldErrors.gender && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.gender}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.gender}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="marital_status" className="text-sm font-medium text-gray-700">Marital Status *</Label>
+                <Label htmlFor="marital_status" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="w-4 h-4 text-primary" />
+                  Marital Status <span className="text-red-500">*</span>
+                </Label>
                 <Select value={formData.marital_status} onValueChange={(value) => handleInputChange("marital_status", value)}>
-                  <SelectTrigger className={`h-10 ${fieldErrors.marital_status ? "border-red-500" : ""}`}>
+                  <SelectTrigger className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.marital_status ? "border-red-500 focus:ring-red-500" : "focus:ring-primary"}`}>
                     <SelectValue placeholder="Select marital status" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="Unspecified">Unspecified</SelectItem>
                     <SelectItem value="Single">Single</SelectItem>
                     <SelectItem value="Married">Married</SelectItem>
-                    <SelectItem value="Divorced">Divorced</SelectItem>
                     <SelectItem value="Widowed">Widowed</SelectItem>
                   </SelectContent>
                 </Select>
                 {fieldErrors.marital_status && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.marital_status}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.marital_status}
+                  </p>
                 )}
               </div>
             </div>
@@ -415,61 +471,88 @@ export default function CreateProfilePage() {
 
       case 2:
         return (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className={`space-y-6 ${stepClass}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="religion" className="text-sm font-medium text-gray-700">Religion *</Label>
+                <Label htmlFor="religion" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-primary" />
+                  Religion <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="religion"
                   value={formData.religion}
                   onChange={(e) => handleInputChange("religion", e.target.value)}
                   placeholder="Enter your religion"
-                  className={`h-10 ${fieldErrors.religion ? "border-red-500" : ""}`}
+                  className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.religion ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
                 />
                 {fieldErrors.religion && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.religion}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.religion}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="occupation" className="text-sm font-medium text-gray-700">Occupation *</Label>
+                <Label htmlFor="occupation" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-primary" />
+                  Occupation <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="occupation"
                   value={formData.occupation}
                   onChange={(e) => handleInputChange("occupation", e.target.value)}
                   placeholder="Enter your occupation"
-                  className={`h-10 ${fieldErrors.occupation ? "border-red-500" : ""}`}
+                  className={`h-11 text-sm sm:text-base transition-all ${fieldErrors.occupation ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
                 />
                 {fieldErrors.occupation && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.occupation}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.occupation}
+                  </p>
                 )}
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone_number" className="text-sm font-medium text-gray-700">Phone Number *</Label>
+              <Label htmlFor="phone_number" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <Phone className="w-4 h-4 text-primary" />
+                Phone Number <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
               <Input
                 id="phone_number"
                 value={formData.phone_number}
                 onChange={(e) => handleInputChange("phone_number", e.target.value)}
                 placeholder="09XX XXX XXXX or N/A"
-                className={`h-10 ${fieldErrors.phone_number ? "border-red-500" : ""}`}
+                  className={`h-11 transition-all pl-10 ${fieldErrors.phone_number ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
               />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              </div>
               {fieldErrors.phone_number && (
-                <p className="text-red-500 text-xs mt-1">{fieldErrors.phone_number}</p>
+                <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  {fieldErrors.phone_number}
+                </p>
               )}
-              <p className="text-sm text-gray-500 mt-1">
-                Enter a valid 11-digit Philippine mobile number starting with 09 or type "N/A"
-              </p>
+              <div className="flex items-start gap-2 mt-2 p-2.5 sm:p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <Info className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs sm:text-sm text-blue-700 leading-relaxed">
+                  Enter a valid 11-digit Philippine mobile number starting with 09, or type "N/A" if you don't have a phone number.
+                </p>
+              </div>
             </div>
           </div>
         );
 
       case 3:
         return (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className={`space-y-6 ${stepClass}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="municipality" className="text-sm font-medium text-gray-700">Municipality *</Label>
+                <Label htmlFor="municipality" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  Municipality <span className="text-red-500">*</span>
+                </Label>
                 <SearchableSelect
                   options={GetAllMunicipalities.map((municipality) => ({
                     value: municipality.name,
@@ -479,14 +562,20 @@ export default function CreateProfilePage() {
                   onValueChange={(value) => handleInputChange("municipality", value)}
                   placeholder="Select municipality"
                   searchPlaceholder="Search municipalities..."
-                  className={fieldErrors.municipality ? "border-red-500" : ""}
+                  className={fieldErrors.municipality ? "border-red-500 focus:ring-red-500" : "focus:ring-primary"}
                 />
                 {fieldErrors.municipality && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.municipality}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.municipality}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="barangay" className="text-sm font-medium text-gray-700">Barangay *</Label>
+                <Label htmlFor="barangay" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  Barangay <span className="text-red-500">*</span>
+                </Label>
                 <SearchableSelect
                   options={availableBarangays.map((barangay) => ({
                     value: barangay.name,
@@ -496,48 +585,58 @@ export default function CreateProfilePage() {
                   onValueChange={(value) => handleInputChange("barangay", value)}
                   placeholder={formData.municipality ? "Select barangay" : "Select municipality first"}
                   searchPlaceholder="Search barangays..."
-                  className={fieldErrors.barangay ? "border-red-500" : ""}
+                  disabled={!formData.municipality}
+                  className={fieldErrors.barangay ? "border-red-500 focus:ring-red-500" : "focus:ring-primary"}
                 />
                 {fieldErrors.barangay && (
-                  <p className="text-red-500 text-xs mt-1">{fieldErrors.barangay}</p>
+                  <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    {fieldErrors.barangay}
+                  </p>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="precinct_number" className="text-sm font-medium text-gray-700">Precinct Number</Label>
+                <Label htmlFor="precinct_number" className="text-sm font-semibold text-gray-800">Precinct Number</Label>
                 <Input
                   id="precinct_number"
                   value={formData.precinct_number}
                   onChange={(e) => handleInputChange("precinct_number", e.target.value)}
-                  placeholder="Enter precinct number"
-                  className="h-10"
+                  placeholder="Enter precinct number (optional)"
+                  className="h-11 text-sm sm:text-base focus-visible:ring-primary transition-all"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="designation" className="text-sm font-medium text-gray-700">Designation</Label>
+                <Label htmlFor="designation" className="text-sm font-semibold text-gray-800">Designation</Label>
                 <Input
                   id="designation"
                   value={formData.designation}
                   onChange={(e) => handleInputChange("designation", e.target.value)}
-                  placeholder="Enter designation"
-                  className="h-10"
+                  placeholder="Enter designation (optional)"
+                  className="h-11 text-sm sm:text-base focus-visible:ring-primary transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address" className="text-sm font-medium text-gray-700">Complete Address *</Label>
-              <Input
-                id="address"
-                value={formData.address}
-                onChange={(e) => handleInputChange("address", e.target.value)}
-                placeholder="Enter your complete address"
-                className={`h-10 ${fieldErrors.address ? "border-red-500" : ""}`}
-              />
+              <Label htmlFor="address" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <Home className="w-4 h-4 text-primary" />
+                Complete Address <span className="text-red-500">*</span>
+              </Label>
+                <Input
+                  id="address"
+                  value={formData.address}
+                  onChange={(e) => handleInputChange("address", e.target.value)}
+                  placeholder="Enter your complete address (street, house number, etc.)"
+                  className={`h-11 transition-all text-sm sm:text-base ${fieldErrors.address ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-primary"}`}
+                />
               {fieldErrors.address && (
-                <p className="text-red-500 text-xs mt-1">{fieldErrors.address}</p>
+                <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  {fieldErrors.address}
+                </p>
               )}
             </div>
           </div>
@@ -549,103 +648,173 @@ export default function CreateProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-4xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-semibold text-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-3 sm:p-4 py-4 sm:py-8">
+      <div className="w-full max-w-5xl">
+        <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+          <CardHeader className="text-center pb-4 sm:pb-6 pt-6 sm:pt-8 px-4 sm:px-8 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border-b">
+            <div className="mb-3 sm:mb-2">
+              <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-primary to-blue-600 mb-3 sm:mb-4 shadow-lg">
+                <User className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
             Complete Your Profile
           </CardTitle>
-          <CardDescription className="text-base text-gray-600">
-            Please provide your information to complete your registration
+            <CardDescription className="text-sm sm:text-base text-gray-600 max-w-md mx-auto px-2">
+              Please provide your information to complete your registration. This will only take a few minutes.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-4">
+          <CardContent className="p-4 sm:p-6 lg:p-8">
+            {/* Enhanced Step Indicator */}
+            <div className="mb-6 sm:mb-8">
+              <div className="flex items-center justify-between mb-4 sm:mb-6 relative">
+                {/* Progress Line - Hidden on mobile, shown on larger screens */}
+                <div className="hidden sm:block absolute top-5 left-0 right-0 h-0.5 bg-gray-200 -z-0">
+                  <div 
+                    className="h-full bg-gradient-to-r from-primary to-blue-600 transition-all duration-500 ease-out"
+                    style={{ width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%` }}
+                  />
+                </div>
+                
               {STEPS.map((step, index) => {
                 const StepIcon = step.icon;
                 const isActive = currentStep === step.id;
                 const isCompleted = currentStep > step.id;
 
                 return (
-                  <div key={step.id} className="flex items-center">
+                    <div key={step.id} className="flex flex-col items-center flex-1 relative z-10">
                     <div
-                      className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${isCompleted
-                        ? "bg-green-500 border-green-500 text-white"
+                        className={`relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 transition-all duration-300 ${
+                          isCompleted
+                            ? "bg-gradient-to-br from-green-500 to-green-600 border-green-500 text-white shadow-lg shadow-green-500/30 sm:scale-110"
                         : isActive
-                          ? "bg-blue-500 border-blue-500 text-white"
-                          : "bg-gray-200 border-gray-300 text-gray-500"
+                              ? "bg-gradient-to-br from-primary to-blue-600 border-primary text-white shadow-lg shadow-primary/30 sm:scale-110"
+                              : "bg-white border-gray-300 text-gray-400"
                         }`}
-                    >
-                      <StepIcon className="w-5 h-5" />
+                      >
+                        {isCompleted ? (
+                          <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
+                        ) : (
+                          <StepIcon className={`w-4 h-4 sm:w-5 sm:h-5 transition-all ${isActive ? "sm:scale-110" : ""}`} />
+                        )}
+                        {isActive && (
+                          <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-4 sm:h-4 bg-primary rounded-full border-2 border-white animate-ping" />
+                        )}
                     </div>
-                    <div className="ml-3 hidden sm:block">
-                      <p
-                        className={`text-sm font-medium ${isActive ? "text-blue-600" : "text-gray-500"
+                      {/* Step labels - Show on mobile with smaller text */}
+                      <div className="mt-2 sm:mt-3 text-center">
+                        <p
+                          className={`text-xs sm:text-sm font-semibold transition-colors ${
+                            isActive 
+                              ? "text-primary" 
+                              : isCompleted 
+                                ? "text-green-600" 
+                                : "text-gray-500"
                           }`}
                       >
                         {step.title}
                       </p>
+                        <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 sm:mt-1">
+                          Step {step.id} of {STEPS.length}
+                      </p>
                     </div>
-                    {index < STEPS.length - 1 && (
-                      <div className="flex-1 mx-4 h-0.5 bg-gray-300 hidden sm:block" />
-                    )}
                   </div>
                 );
               })}
             </div>
-            <Progress value={(currentStep / STEPS.length) * 100} className="w-full" />
+              
+              {/* Progress Bar */}
+              <div className="relative">
+                <Progress 
+                  value={(currentStep / STEPS.length) * 100} 
+                  className="w-full h-1.5 sm:h-2 bg-gray-200"
+                />
+                <div className="flex justify-between mt-2 text-[10px] sm:text-xs text-gray-500">
+                  <span>Progress</span>
+                  <span className="font-semibold text-primary">{Math.round((currentStep / STEPS.length) * 100)}%</span>
+                </div>
+              </div>
           </div>
 
+            {/* Error Alert */}
           {error && (
-            <Alert className="mb-6 border-red-200 bg-red-50">
-              <AlertDescription className="text-red-700">{error}</AlertDescription>
+              <Alert className="mb-4 sm:mb-6 border-red-300 bg-red-50 shadow-sm animate-in fade-in slide-in-from-top-2">
+                <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
+                <AlertDescription className="text-sm sm:text-base text-red-700 font-medium">{error}</AlertDescription>
             </Alert>
           )}
 
           <form onSubmit={handleSubmit}>
-            <div className="mb-8">
-              <h2 className="text-xl font-medium text-gray-800 mb-4">
+              <div className="mb-6 sm:mb-8">
+                <div className="flex items-start sm:items-center gap-2 sm:gap-3 mb-4 sm:mb-6 pb-3 sm:pb-4 border-b">
+                  {STEPS[currentStep - 1]?.icon && (
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-primary/10 flex-shrink-0">
+                      {(() => {
+                        const Icon = STEPS[currentStep - 1].icon;
+                        return <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />;
+                      })()}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
                 {STEPS[currentStep - 1]?.title}
               </h2>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                      {currentStep === 1 && "Let's start with your basic personal information"}
+                      {currentStep === 2 && "Tell us more about yourself"}
+                      {currentStep === 3 && "Where can we reach you?"}
+                    </p>
+                  </div>
+                </div>
+                <div className="min-h-[300px] sm:min-h-[400px]">
               {renderStepContent()}
+                </div>
             </div>
 
-            <div className="flex justify-between">
+              {/* Navigation Buttons */}
+              <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center pt-4 sm:pt-6 border-t gap-3 sm:gap-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handlePrevious}
-                disabled={currentStep === 1}
-                className="flex items-center"
+                  disabled={currentStep === 1 || loading}
+                  className="flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[120px] h-10 sm:h-11 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed order-2 sm:order-1"
               >
-                <ChevronLeft className="w-4 h-4 mr-2" />
-                Previous
+                  <ChevronLeft className="w-4 h-4" />
+                  <span className="text-sm sm:text-base">Previous</span>
               </Button>
+
+                <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-gray-500 order-1 sm:order-2">
+                  <span className="sm:hidden font-semibold text-primary">Step {currentStep}/{STEPS.length}</span>
+                  <span className="hidden sm:inline">Step {currentStep} of {STEPS.length}</span>
+                </div>
 
               {currentStep < STEPS.length ? (
                 <Button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center"
+                    className="flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[120px] h-10 sm:h-11 bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 transition-all hover:scale-105 shadow-lg order-3 text-sm sm:text-base"
                 >
-                  Next
-                  <ChevronRight className="w-4 h-4 ml-2" />
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
                 </Button>
               ) : (
                 <Button
                   type="submit"
                   disabled={loading}
                   onClick={() => setSubmitData(true)}
-                  className="flex items-center"
+                    className="flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[160px] h-10 sm:h-11 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 transition-all hover:scale-105 shadow-lg disabled:opacity-50 order-3 text-sm sm:text-base"
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Creating Profile...
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Creating...</span>
                     </>
                   ) : (
-                    "Create Profile"
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Create Profile</span>
+                      </>
                   )}
                 </Button>
               )}
@@ -653,6 +822,7 @@ export default function CreateProfilePage() {
           </form>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
