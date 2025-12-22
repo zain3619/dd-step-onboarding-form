@@ -106,21 +106,20 @@ export default function SignUp() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
-      <div className="flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
-        <div className="w-full max-w-md">
-          <Card className="shadow-xl border-0 sm:border sm:shadow-2xl">
-            <CardHeader className="gap-0 pb-2 sm:pb-1 pt-6 sm:pt-8 px-6 sm:px-8 ">
-              <CardTitle className="text-xl sm:text-xl font-bold text-center text-gray-900">
-                Create Account
-              </CardTitle>
-              <CardDescription className="text-center text-sm sm:text-base text-gray-600">
-                Enter your details to create your account
-              </CardDescription>
-            </CardHeader>
+    <div className="min-h-screen bg-white flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
+      <div className="w-full max-w-md">
+        <Card className="border-0 sm:border border-gray-200 shadow-lg sm:shadow-xl bg-white">
+          <CardHeader className="space-y-2 pb-4 sm:pb-5 pt-8 sm:pt-8 px-6 sm:px-8">
+            <CardTitle className="text-2xl sm:text-3xl font-bold text-center text-gray-900 tracking-tight">
+              Create Account
+            </CardTitle>
+            <CardDescription className="text-center text-sm sm:text-base text-gray-500 mt-2">
+              Enter your details to create your account
+            </CardDescription>
+          </CardHeader>
 
-            <CardContent className="space-y-4 sm:space-y-4 px-4 sm:px-4 pb-4 sm:pb-4">
-              <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-2 ">
+          <CardContent className="space-y-5 sm:space-y-4 px-6 sm:px-8 pb-8 sm:pb-10">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 {(error || urlError) && (
                   <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                     <AlertDescription className="text-sm">{error || urlError}</AlertDescription>
@@ -128,13 +127,13 @@ export default function SignUp() {
                 )}
 
                 {/* Name Fields */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="firstName" className="text-sm font-semibold text-gray-700">
                       First Name
                     </Label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <User className="h-5 w-5 text-gray-400" />
                       </div>
                       <Input
@@ -143,7 +142,7 @@ export default function SignUp() {
                         type="text"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="pl-10 h-11 text-base"
+                        className="pl-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                         placeholder="John"
                         required
                         disabled={isLoading}
@@ -151,11 +150,11 @@ export default function SignUp() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="lastName" className="text-sm font-semibold text-gray-700">
                       Last Name
                     </Label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <User className="h-5 w-5 text-gray-400" />
                       </div>
                       <Input
@@ -164,7 +163,7 @@ export default function SignUp() {
                         type="text"
                         value={formData.lastName}
                         onChange={handleInputChange}
-                        className="pl-10 h-11 text-base"
+                        className="pl-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                         placeholder="Doe"
                         required
                         disabled={isLoading}
@@ -175,11 +174,11 @@ export default function SignUp() {
 
                 {/* Email Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
                     Email
                   </Label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                       <Mail className="h-5 w-5 text-gray-400" />
                     </div>
                     <Input
@@ -188,7 +187,7 @@ export default function SignUp() {
                       type="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="pl-10 h-11 text-base"
+                      className="pl-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                       placeholder="your@email.com"
                       required
                       disabled={isLoading}
@@ -198,11 +197,11 @@ export default function SignUp() {
 
                 {/* Phone Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="phone" className="text-sm font-semibold text-gray-700">
                     Phone Number
                   </Label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                       <Phone className="h-5 w-5 text-gray-400" />
                     </div>
                     <Input
@@ -211,7 +210,7 @@ export default function SignUp() {
                       type="tel"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="pl-10 h-11 text-base"
+                      className="pl-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                       placeholder="09XXXXXXXXX"
                       required
                       disabled={isLoading}
@@ -221,11 +220,11 @@ export default function SignUp() {
 
                 {/* Password Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
                     Password
                   </Label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                       <Lock className="h-5 w-5 text-gray-400" />
                     </div>
                     <Input
@@ -234,14 +233,14 @@ export default function SignUp() {
                       type={showPassword ? "text" : "password"}
                       value={formData.password}
                       onChange={handleInputChange}
-                      className="pl-10 pr-10 h-11 text-base"
+                      className="pl-12 pr-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                       placeholder="Enter password"
                       required
                       disabled={isLoading}
                     />
                     <button
                       type="button"
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center hover:opacity-70 transition-opacity"
+                      className="absolute inset-y-0 right-0 pr-4 flex items-center hover:opacity-70 transition-opacity focus:outline-none"
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={isLoading}
                       tabIndex={-1}
@@ -258,13 +257,13 @@ export default function SignUp() {
                 {/* Submit Button */}
                 <Button 
                   type="submit" 
-                  className="w-full h-11 text-base font-medium mt-4 sm:mt-6" 
+                  className="w-full h-12 text-base font-semibold mt-6 shadow-sm hover:shadow-md transition-shadow" 
                   disabled={isLoading}
                   size="lg"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Creating Account...
                     </>
                   ) : (
@@ -274,9 +273,9 @@ export default function SignUp() {
               </form>
 
               {/* Sign In Link */}
-              <div className="text-center text-sm sm:text-base ">
-                <span className="text-gray-600">Already have an account? </span>
-                <Link href="/signin" className="text-primary font-medium hover:underline">
+              <div className="text-center text-sm">
+                <span className="text-gray-500">Already have an account? </span>
+                <Link href="/signin" className="text-primary font-semibold hover:underline hover:text-primary/90 transition-colors">
                   Sign in
                 </Link>
               </div>
@@ -284,6 +283,6 @@ export default function SignUp() {
           </Card>
         </div>
       </div>
-    </div>
+  
   )
 }

@@ -122,13 +122,11 @@ export default function VerifyOTP() {
         },
         body: JSON.stringify({
           identifier,
-         
-           method: otpMethod,
-        otp: otpString,
-        first_name: registrationData.firstName,
-        last_name: registrationData.lastName,
-        password: registrationData.password,
-          
+          method: otpMethod,
+          otp: otpString,
+          first_name: registrationData.firstName,
+          last_name: registrationData.lastName,
+          password: registrationData.password,
         }),
         credentials: "include"
       })
@@ -205,9 +203,9 @@ export default function VerifyOTP() {
 
   if (!registrationData || !otpMethod) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
           <p className="mt-2 text-gray-600">Loading...</p>
         </div>
       </div>
@@ -219,32 +217,31 @@ export default function VerifyOTP() {
   const MethodIcon = methodIcon
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
-      <div className="flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
-        <div className="w-full max-w-md">
-          <Card className="shadow-xl border-0 sm:border sm:shadow-xl">
-            <CardHeader className="space-y-2 pb-2 sm:pb-3 pt-6 sm:pt-8 px-6 sm:px-8">
-              <div className="flex items-center gap-3">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={handleBack} 
-                  className="h-8 w-8 p-0 hover:bg-gray-100"
-                  disabled={isLoading || timeLeft === 0}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <CardTitle className="text-xl sm:text-xl font-bold text-gray-900 flex-1">
-                  Enter Verification Code
-                </CardTitle>
-              </div>
-              <CardDescription className="text-sm sm:text-base text-gray-600 pt-2 flex items-center gap-2">
-                <MethodIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>We sent a 6-digit code to <span className="font-medium">{contactInfo}</span></span>
-              </CardDescription>
-            </CardHeader>
+    <div className="min-h-screen bg-white flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
+      <div className="w-full max-w-md">
+        <Card className="border-0 sm:border border-gray-200 shadow-lg sm:shadow-xl bg-white">
+          <CardHeader className="space-y-3 pb-4 sm:pb-5 pt-8 sm:pt-10 px-6 sm:px-8">
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleBack} 
+                className="h-9 w-9 p-0 hover:bg-gray-100 transition-colors"
+                disabled={isLoading || timeLeft === 0}
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 flex-1 tracking-tight">
+                Enter Verification Code
+              </CardTitle>
+            </div>
+            <CardDescription className="text-sm sm:text-base text-gray-500 pt-2 flex items-center gap-2 mt-2">
+              <MethodIcon className="h-5 w-5" />
+              <span>We sent a 6-digit code to <span className="font-semibold text-gray-700">{contactInfo}</span></span>
+            </CardDescription>
+          </CardHeader>
 
-            <CardContent className="space-y-5 sm:space-y-6 px-4 sm:px-6 pb-6 sm:pb-8">
+          <CardContent className="space-y-6 px-6 sm:px-8 pb-8 sm:pb-10">
               {error && (
                 <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                   <AlertDescription className="text-sm">{error}</AlertDescription>
@@ -252,19 +249,21 @@ export default function VerifyOTP() {
               )}
 
               {/* Timer */}
-              <div className="flex items-center justify-center gap-2 text-sm sm:text-base bg-gray-50 rounded-lg p-3 sm:p-4">
-                <Clock className={`h-4 w-4 sm:h-5 sm:w-5 ${
+              <div className={`flex items-center justify-center gap-2.5 text-sm bg-gray-50 rounded-xl p-4 border-2 ${
+                timeLeft <= 60 ? "border-red-200 bg-red-50" : "border-gray-100"
+              }`}>
+                <Clock className={`h-5 w-5 ${
                   timeLeft <= 60 ? "text-red-600" : "text-gray-500"
                 }`} />
-                <span className={`font-medium ${
-                  timeLeft <= 60 ? "text-red-600" : "text-gray-600"
+                <span className={`font-semibold ${
+                  timeLeft <= 60 ? "text-red-600" : "text-gray-700"
                 }`}>
                   {timeLeft > 0 ? `Code expires in ${formatTime(timeLeft)}` : "Code expired"}
                 </span>
               </div>
 
               {/* OTP Input Fields */}
-              <div className="flex justify-center gap-2 sm:gap-3">
+              <div className="flex justify-center gap-3">
                 {otp.map((digit, index) => (
                   <Input
                     key={index}
@@ -276,10 +275,10 @@ export default function VerifyOTP() {
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
-                    className={`w-12 h-12 sm:w-14 sm:h-14 text-center text-lg sm:text-xl font-bold border-2 transition-all ${
+                    className={`w-14 h-14 text-center text-xl font-bold border-2 rounded-xl transition-all duration-200 ${
                       digit 
-                        ? "border-primary bg-primary/5" 
-                        : "border-gray-300 focus:border-primary"
+                        ? "border-primary bg-primary/10 shadow-sm" 
+                        : "border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white hover:border-gray-400"
                     }`}
                     disabled={timeLeft === 0 || isLoading}
                   />
@@ -287,17 +286,17 @@ export default function VerifyOTP() {
               </div>
 
               {/* Action Buttons */}
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 {timeLeft > 0 ? (
                   <Button 
                     onClick={handleVerifyOtp} 
-                    className="w-full h-11 text-base font-medium" 
+                    className="w-full h-12 text-base font-semibold shadow-sm hover:shadow-md transition-shadow" 
                     disabled={isLoading || otp.join("").length !== 6}
                     size="lg"
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                         Verifying...
                       </>
                     ) : (
@@ -308,7 +307,7 @@ export default function VerifyOTP() {
                   <Button 
                     onClick={handleTimeout} 
                     variant="destructive" 
-                    className="w-full h-11 text-base font-medium"
+                    className="w-full h-12 text-base font-semibold"
                     size="lg"
                   >
                     Session Expired - Start Over
@@ -322,7 +321,7 @@ export default function VerifyOTP() {
                       variant="ghost"
                       onClick={handleResendOtp}
                       disabled={isLoading}
-                      className="text-primary hover:text-primary/80 hover:bg-primary/5"
+                      className="text-primary hover:text-primary/90 hover:bg-primary/5 font-semibold transition-colors"
                     >
                       {isLoading ? (
                         <>
@@ -334,16 +333,16 @@ export default function VerifyOTP() {
                       )}
                     </Button>
                   ) : (
-                    <span className="text-sm sm:text-base text-gray-500">
+                    <span className="text-sm text-gray-500">
                       Didn&apos;t receive the code? You can resend in {formatTime(timeLeft)}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="text-center text-sm sm:text-base ">
-                <span className="text-gray-600">Already have an account? </span>
-                <Link href="/signin" className="text-primary font-medium hover:underline">
+              <div className="text-center text-sm">
+                <span className="text-gray-500">Already have an account? </span>
+                <Link href="/signin" className="text-primary font-semibold hover:underline hover:text-primary/90 transition-colors">
                   Sign in
                 </Link>
               </div>
@@ -351,6 +350,6 @@ export default function VerifyOTP() {
           </Card>
         </div>
       </div>
-    </div>
+  
   )
 }

@@ -91,9 +91,9 @@ export default function OTPMethodSelection() {
 
   if (!registrationData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
           <p className="mt-2 text-gray-600">Loading...</p>
         </div>
       </div>
@@ -121,38 +121,37 @@ export default function OTPMethodSelection() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
-      <div className="flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
-        <div className="w-full max-w-md">
-          <Card className="shadow-xl border-0 sm:border sm:shadow-2xl">
-            <CardHeader className="space-y-1 pb-2 sm:pb-3 pt-6 sm:pt-8 px-6 sm:px-8">
-              <div className="flex items-center gap-3">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={handleBack} 
-                  className="h-8 w-8 p-0 hover:bg-gray-100 cursor-pointer hover:text-gray-600"
-                  disabled={isLoading}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 flex-1">
-                  Verify Your Account
-                </CardTitle>
-              </div>
-              <CardDescription className="text-sm sm:text-base text-gray-600 ">
-                Choose how you&apos;d like to receive your verification code
-              </CardDescription>
-            </CardHeader>
+    <div className="min-h-screen bg-white flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
+      <div className="w-full max-w-md">
+        <Card className="border-0 sm:border border-gray-200 shadow-lg sm:shadow-xl bg-white">
+          <CardHeader className="space-y-3 pb-4 sm:pb-5 pt-8 sm:pt-10 px-6 sm:px-8">
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleBack} 
+                className="h-9 w-9 p-0 hover:bg-gray-100 cursor-pointer hover:text-gray-700 transition-colors"
+                disabled={isLoading}
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 flex-1 tracking-tight">
+                Verify Your Account
+              </CardTitle>
+            </div>
+            <CardDescription className="text-sm sm:text-base text-gray-500 mt-2">
+              Choose how you&apos;d like to receive your verification code
+            </CardDescription>
+          </CardHeader>
 
-            <CardContent className="space-y-4 sm:space-y-5 px-4 sm:px-6 pb-6 sm:pb-8">
+          <CardContent className="space-y-5 sm:space-y-6 px-6 sm:px-8 pb-8 sm:pb-10">
               {error && (
                 <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                   <AlertDescription className="text-sm">{error}</AlertDescription>
                 </Alert>
               )}
 
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 {availableMethods.map((method) => {
                   const IconComponent = method.icon
                   const isSelected = selectedMethod === method.id
@@ -161,36 +160,36 @@ export default function OTPMethodSelection() {
                     <button
                       key={method.id}
                       type="button"
-                      className={`w-full relative border-2 rounded-lg p-4 sm:p-5 cursor-pointer transition-all text-left ${
+                      className={`w-full relative border-2 rounded-xl p-5 cursor-pointer transition-all duration-200 text-left ${
                         isSelected 
-                          ? "border-primary bg-primary/5 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300 hover:shadow-sm bg-white"
+                          ? "border-primary bg-primary/10 shadow-md shadow-primary/5" 
+                          : "border-gray-200 hover:border-gray-300 hover:shadow-sm bg-white hover:bg-gray-50"
                       }`}
                       onClick={() => handleMethodSelect(method.id)}
                       disabled={isLoading}
                     >
-                      <div className="flex items-center gap-3 sm:gap-4">
-                        <div className={`p-3 rounded-full transition-colors ${
-                          isSelected ? "bg-primary/10" : "bg-gray-100"
+                      <div className="flex items-center gap-4">
+                        <div className={`p-3.5 rounded-xl transition-all duration-200 ${
+                          isSelected ? "bg-primary/20" : "bg-gray-100"
                         }`}>
-                          <IconComponent className={`h-5 w-5 sm:h-6 sm:w-6 ${
+                          <IconComponent className={`h-6 w-6 ${
                             isSelected ? "text-primary" : "text-gray-600"
                           }`} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className={`font-semibold text-sm sm:text-base mb-1 ${
+                          <h3 className={`font-semibold text-base mb-1.5 ${
                             isSelected ? "text-primary" : "text-gray-900"
                           }`}>
                             {method.title}
                           </h3>
-                          <p className={`text-xs sm:text-sm truncate ${
+                          <p className={`text-sm truncate ${
                             isSelected ? "text-primary/80" : "text-gray-600"
                           }`}>
                             {method.description}
                           </p>
                         </div>
                         {isSelected && (
-                          <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-primary flex-shrink-0" />
+                          <CheckCircle className="h-6 w-6 text-primary flex-shrink-0" />
                         )}
                       </div>
                     </button>
@@ -199,9 +198,9 @@ export default function OTPMethodSelection() {
               </div>
 
               {availableMethods.length === 0 && (
-                <div className="text-center py-8 sm:py-12">
-                  <Mail className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 font-medium mb-2">No verification methods available</p>
+                <div className="text-center py-10">
+                  <Mail className="h-14 w-14 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-700 font-semibold mb-2">No verification methods available</p>
                   <p className="text-sm text-gray-500">
                     Please go back and provide an email or phone number.
                   </p>
@@ -210,13 +209,13 @@ export default function OTPMethodSelection() {
 
               <Button
                 onClick={handleContinue}
-                className="w-full h-11 text-base font-medium mt-2 sm:mt-4"
+                className="w-full h-12 text-base font-semibold mt-4 shadow-sm hover:shadow-md transition-shadow"
                 disabled={isLoading || !selectedMethod || availableMethods.length === 0}
                 size="lg"
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Sending OTP...
                   </>
                 ) : (
@@ -224,9 +223,9 @@ export default function OTPMethodSelection() {
                 )}
               </Button>
 
-              <div className="text-center text-sm sm:text-base ">
-                <span className="text-gray-600">Already have an account? </span>
-                <Link href="/signin" className="text-primary font-medium hover:underline">
+              <div className="text-center text-sm">
+                <span className="text-gray-500">Already have an account? </span>
+                <Link href="/signin" className="text-primary font-semibold hover:underline hover:text-primary/90 transition-colors">
                   Sign in
                 </Link>
               </div>
@@ -234,6 +233,6 @@ export default function OTPMethodSelection() {
           </Card>
         </div>
       </div>
-    </div>
+   
   )
 }

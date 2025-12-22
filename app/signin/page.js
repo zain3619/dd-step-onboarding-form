@@ -110,18 +110,18 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-white py-6 px-4 sm:py-8 sm:px-6 lg:py-12 lg:px-8">
       <div className="w-full max-w-md">
-        <Card className="shadow-xl border-0 sm:border sm:shadow-2xl">
-          <CardHeader className="space-y-2 pb-2 sm:pb-3 pt-6 sm:pt-8 px-6 sm:px-8">
-            <CardTitle className="text-xl sm:text-3xl font-bold text-center text-gray-900">
+        <Card className="border-0 sm:border border-gray-200 shadow-lg sm:shadow-xl bg-white">
+          <CardHeader className="space-y-2 pb-3 sm:pb-5 pt-8 sm:pt-8 px-6 sm:px-8">
+            <CardTitle className="text-2xl sm:text-3xl font-bold text-center text-gray-900 tracking-tight">
               Sign in
             </CardTitle>
-            <CardDescription className="text-center text-sm sm:text-base text-gray-600">
+            <CardDescription className="text-center text-sm sm:text-base text-gray-500 mt-2">
               Choose your preferred sign-in method
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-4 px-4 sm:px-4 pb-4 sm:pb-4">
+          <CardContent className="space-y-5 sm:space-y-6 px-6 sm:px-8 pb-8 sm:pb-10">
             {error && (
               <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                 <AlertDescription className="text-sm">{error}</AlertDescription>
@@ -129,17 +129,17 @@ export default function SignInPage() {
             )}
             
             {/* Credentials Sign In */}
-            <form onSubmit={handleCredentialsSignIn} className="space-y-2 sm:space-y-3">
+            <form onSubmit={handleCredentialsSignIn} className="space-y-4">
               {/* Login Type Selection */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700">{t("loginWith") || "Login with"}</Label>
-                <div className="flex gap-4 sm:gap-6">
+              <div className="space-y-3">
+                <Label className="text-sm font-semibold text-gray-700">{t("loginWith") || "Login with"}</Label>
+                <div className="flex gap-3">
                   <label 
                     htmlFor="email-login" 
-                    className={`flex items-center gap-2 cursor-pointer p-3 rounded-lg border-2 transition-all flex-1 ${
+                    className={`flex items-center justify-center gap-2 cursor-pointer p-3.5 rounded-xl border-2 transition-all duration-200 flex-1 ${
                       loginType === "email" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-primary bg-primary/10 shadow-sm" 
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50 bg-white"
                     }`}
                   >
                     <Input
@@ -155,17 +155,17 @@ export default function SignInPage() {
                       className="w-4 h-4"
                       disabled={loading}
                     />
-                    <Mail className="h-4 w-4 text-gray-600" />
-                    <span className="text-sm font-medium text-gray-700">
+                    <Mail className={`h-4 w-4 ${loginType === "email" ? "text-primary" : "text-gray-500"}`} />
+                    <span className={`text-sm font-medium ${loginType === "email" ? "text-primary" : "text-gray-700"}`}>
                       {t("email") || "Email"}
                     </span>
                   </label>
                   <label 
                     htmlFor="phone-login" 
-                    className={`flex items-center gap-2 cursor-pointer p-3 rounded-lg border-2 transition-all flex-1 ${
+                    className={`flex items-center justify-center gap-2 cursor-pointer p-3.5 rounded-xl border-2 transition-all duration-200 flex-1 ${
                       loginType === "phone" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-primary bg-primary/10 shadow-sm" 
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50 bg-white"
                     }`}
                   >
                     <Input
@@ -181,8 +181,8 @@ export default function SignInPage() {
                       className="w-4 h-4"
                       disabled={loading}
                     />
-                    <Phone className="h-4 w-4 text-gray-600" />
-                    <span className="text-sm font-medium text-gray-700">
+                    <Phone className={`h-4 w-4 ${loginType === "phone" ? "text-primary" : "text-gray-500"}`} />
+                    <span className={`text-sm font-medium ${loginType === "phone" ? "text-primary" : "text-gray-700"}`}>
                       {t("phoneNumber") || "Phone"}
                     </span>
                   </label>
@@ -191,11 +191,11 @@ export default function SignInPage() {
 
               {/* Email/Phone Input */}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
                   {loginType === "email" ? t("email") || "Email" : t("phoneNumber") || "Phone Number"}
                 </Label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     {loginType === "email" ? (
                       <Mail className="h-5 w-5 text-gray-400" />
                     ) : (
@@ -208,7 +208,7 @@ export default function SignInPage() {
                     placeholder={loginType === 'email' ? (t('enterEmail') || 'Enter your email') : (t('enterPhoneNumber') || 'Enter your phone number')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-11 text-base"
+                    className="pl-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                     required
                     disabled={loading}
                   />
@@ -217,11 +217,11 @@ export default function SignInPage() {
 
               {/* Password Input */}
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
                   {t('password') || 'Password'}
                 </Label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-gray-400" />
                   </div>
                   <Input
@@ -230,13 +230,13 @@ export default function SignInPage() {
                     placeholder={t('enterPassword') || 'Enter your password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 h-11 text-base"
+                    className="pl-12 pr-12 h-12 text-base border-gray-300 focus:border-primary focus:ring-primary transition-colors"
                     required
                     disabled={loading}
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:opacity-70 transition-opacity"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center hover:opacity-70 transition-opacity focus:outline-none"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={loading}
                     tabIndex={-1}
@@ -253,13 +253,13 @@ export default function SignInPage() {
               {/* Submit Button */}
               <Button 
                 type="submit" 
-                className="w-full h-11 text-base font-medium mt-6 sm:mt-8" 
+                className="w-full h-12 text-base font-semibold mt-6 shadow-sm hover:shadow-md transition-shadow" 
                 disabled={loading}
                 size="lg"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Signing in...
                   </>
                 ) : (
@@ -269,34 +269,32 @@ export default function SignInPage() {
             </form>
 
             {/* Sign Up Link */}
-            <div className="text-center text-sm sm:text-base ">
-              <span className="text-gray-600">
+            <div className="text-center text-sm">
+              <span className="text-gray-500">
                 Don't have an account?{" "}
               </span>
-              <Link href="/signup" className="text-primary font-medium hover:underline">
+              <Link href="/signup" className="text-primary font-semibold hover:underline hover:text-primary/90 transition-colors">
                 Sign up
               </Link>
+            </div>
 
-              <div className="relative py-2">
+            {/* Divider */}
+            <div className="relative ">
               <div className="absolute inset-0 flex items-center">
                 <Separator className="w-full" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-3 sm:px-4 text-gray-500 text-xs sm:text-sm">
+              <div className="relative flex justify-center">
+                <span className="bg-white px-4 text-gray-400 text-xs font-medium uppercase tracking-wider">
                   {t('orContinueWith') || 'Or continue with'}
                 </span>
               </div>
             </div>
-            </div>
-
-            {/* Divider */}
-            
 
             {/* Social Login Buttons */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <Button
                 type="button"
-                className="w-full h-11 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all"
+                className="w-full h-12 border-2 border-gray-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 transition-all duration-200 font-medium"
                 onClick={handleFacebookSignIn}
                 disabled={loading}
                 variant="outline"
@@ -309,7 +307,7 @@ export default function SignInPage() {
               </Button>
               <Button
                 type="button"
-                className="w-full h-11 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all"
+                className="w-full h-12 border-2 border-gray-200 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-200 font-medium"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
                 variant="outline"

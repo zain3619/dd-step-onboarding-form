@@ -147,6 +147,73 @@ export default function CreateCasePage({ isDialogOpen,
   });
 
   const [chatMessages, setChatMessages] = useState([]);
+  
+  // Validation errors state
+  const [validationErrors, setValidationErrors] = useState({});
+
+  // ---------- Validation Helpers ----------
+  const validateYear = (year) => {
+    if (!year || !year.trim()) return { valid: false, error: 'Year is required' };
+    const yearNum = parseInt(year.trim(), 10);
+    const currentYear = new Date().getFullYear();
+    if (isNaN(yearNum)) return { valid: false, error: 'Please enter a valid year' };
+    if (yearNum < 1900 || yearNum > currentYear + 10) {
+      return { valid: false, error: `Year must be between 1900 and ${currentYear + 10}` };
+    }
+    return { valid: true, error: null };
+  };
+
+  const validateEndingYear = (endingYear, startingYear) => {
+    const endingValidation = validateYear(endingYear);
+    if (!endingValidation.valid) return endingValidation;
+    
+    if (startingYear && startingYear.trim()) {
+      const startNum = parseInt(startingYear.trim(), 10);
+      const endNum = parseInt(endingYear.trim(), 10);
+      if (!isNaN(startNum) && !isNaN(endNum)) {
+        if (endNum < startNum) {
+          return { valid: false, error: `Ending year must be greater than or equal to starting year (${startingYear})` };
+        }
+        if (endNum === startNum) {
+          return { valid: false, error: 'Ending year should be different from starting year' };
+        }
+      }
+    }
+    return { valid: true, error: null };
+  };
+
+  const validateNumber = (value, fieldName, min = 1, max = 100) => {
+    if (!value || !value.trim()) return { valid: false, error: `${fieldName} is required` };
+    const num = parseInt(value.trim(), 10);
+    if (isNaN(num)) return { valid: false, error: `Please enter a valid number` };
+    if (num < min) return { valid: false, error: `${fieldName} must be at least ${min}` };
+    if (num > max) return { valid: false, error: `${fieldName} must not exceed ${max}` };
+    return { valid: true, error: null };
+  };
+
+  const validateAge = (age) => {
+    if (!age || !age.trim()) return { valid: false, error: 'Age is required' };
+    const ageNum = parseInt(age.trim(), 10);
+    if (isNaN(ageNum)) return { valid: false, error: 'Please enter a valid age' };
+    if (ageNum < 0) return { valid: false, error: 'Age cannot be negative' };
+    if (ageNum > 120) return { valid: false, error: 'Please enter a valid age (0-120)' };
+    return { valid: true, error: null };
+  };
+
+  const setFieldError = (field, error) => {
+    setValidationErrors((prev) => ({
+      ...prev,
+      [field]: error,
+    }));
+  };
+
+  const clearFieldError = (field) => {
+    setValidationErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[field];
+      return newErrors;
+    });
+  };
 
   // ---------- Helpers ----------
   const calculateAge = (dateOfBirth) => {
@@ -492,6 +559,7 @@ Guidelines:
           case_summary: '',
         });
         setError(null);
+        setValidationErrors({});
         
         // Close dialog and refresh cases list
         setIsDialogOpen(false);
@@ -519,9 +587,11 @@ Guidelines:
         return !!whoFor;
       case 2:
         if (whoFor === getT('relative')) {
-          return !!relativeName.trim() && !!age && !!relativeDob;
+          const ageValid = age ? validateAge(age).valid : false;
+          return !!relativeName.trim() && ageValid && !!relativeDob;
         }
-        return !!age;
+        const ageValidation = age ? validateAge(age).valid : false;
+        return ageValidation;
       case 3:
         return !!municipality && !!barangay;
       case 4:
@@ -548,12 +618,15 @@ Guidelines:
             case 2: // Academic system selection
               return !!academicSystem;
             case 3: // Starting year (both systems)
-              return !!startingYear.trim();
+              const startingYearValid = startingYear.trim() ? validateYear(startingYear).valid : false;
+              return startingYearValid && !validationErrors.startingYear && !validationErrors.startingYearAnnual;
             case 4: // Ending year (both systems)
-              return !!endingYear.trim();
+              const endingYearValid = endingYear.trim() ? validateEndingYear(endingYear, startingYear).valid : false;
+              return endingYearValid && !validationErrors.endingYear && !validationErrors.endingYearAnnual;
             case 5: // Number of semesters (Semester System only)
               if (academicSystem === 'Semester') {
-                return !!numberOfSemesters.trim();
+                const semestersValid = numberOfSemesters.trim() ? validateNumber(numberOfSemesters, 'Number of semesters', 1, 4).valid : false;
+                return semestersValid && !validationErrors.numberOfSemesters;
               }
               return false;
             case 6: // Degree level (both systems)
@@ -891,6 +964,7 @@ Guidelines:
             case_summary: '',
           });
           setError(null);
+          setValidationErrors({});
         }
       }}
     >
@@ -1079,37 +1153,59 @@ Guidelines:
                       min="0"
                       max="120"
                       value={age}
-                      onChange={(e) => setAge(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setAge(value);
+                        clearFieldError('age');
+                        // Validate on change
+                        if (value.trim()) {
+                          const validation = validateAge(value);
+                          if (!validation.valid) {
+                            setFieldError('age', validation.error);
+                          }
+                        }
+                      }}
                       placeholder={t('enterAgePlaceholder')}
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.age ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && age) {
                           e.preventDefault();
-                          setAgeSubmitted(true);
-                          addUserMessage(age);
-                          addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                          setTimeout(() => {
-                          setStep(3);
-                            setAgeSubmitted(false);
-                          }, 100);
+                          const validation = validateAge(age);
+                          if (validation.valid) {
+                            setAgeSubmitted(true);
+                            addUserMessage(age);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setStep(3);
+                              setAgeSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('age', validation.error);
+                          }
                         }
                       }}
                     />
+                    {validationErrors.age && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.age}</p>
+                    )}
                     <div className="flex justify-end mt-2">
                       <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          if (age) {
+                          const validation = validateAge(age);
+                          if (validation.valid) {
                             setAgeSubmitted(true);
                             addUserMessage(age);
                             addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
-                            setStep(3);
+                              setStep(3);
                               setAgeSubmitted(false);
                             }, 100);
+                          } else {
+                            setFieldError('age', validation.error);
                           }
                         }}
                         disabled={!age}
@@ -1715,37 +1811,68 @@ Guidelines:
                     <Input
                       type="text"
                       value={startingYear}
-                      onChange={(e) => setStartingYear(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setStartingYear(value);
+                        clearFieldError('startingYear');
+                        // Validate on change
+                        if (value.trim()) {
+                          const validation = validateYear(value);
+                          if (!validation.valid) {
+                            setFieldError('startingYear', validation.error);
+                          }
+                        }
+                        // Re-validate ending year if it's already set
+                        if (endingYear.trim()) {
+                          const endingValidation = validateEndingYear(endingYear, value);
+                          if (!endingValidation.valid) {
+                            setFieldError('endingYear', endingValidation.error);
+                          } else {
+                            clearFieldError('endingYear');
+                          }
+                        }
+                      }}
                       placeholder="e.g., 2024, 2025, etc."
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.startingYear ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && startingYear.trim()) {
                           e.preventDefault();
-                          setStartingYearSubmitted(true);
-                          addUserMessage(`Starting Year: ${startingYear}`);
-                          addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                          setTimeout(() => {
-                            setEducationalStep(4);
-                            setStartingYearSubmitted(false);
-                          }, 100);
+                          const validation = validateYear(startingYear);
+                          if (validation.valid) {
+                            setStartingYearSubmitted(true);
+                            addUserMessage(`Starting Year: ${startingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(4);
+                              setStartingYearSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('startingYear', validation.error);
+                          }
                         }
                       }}
                     />
+                    {validationErrors.startingYear && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.startingYear}</p>
+                    )}
                     <div className="flex justify-end mt-2">
                       <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          if (startingYear.trim()) {
+                          const validation = validateYear(startingYear);
+                          if (validation.valid) {
                             setStartingYearSubmitted(true);
                             addUserMessage(`Starting Year: ${startingYear}`);
                             addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
                               setEducationalStep(4);
                               setStartingYearSubmitted(false);
                             }, 100);
+                          } else {
+                            setFieldError('startingYear', validation.error);
                           }
                         }}
                         disabled={!startingYear.trim()}
@@ -1770,37 +1897,62 @@ Guidelines:
                     <Input
                       type="text"
                       value={endingYear}
-                      onChange={(e) => setEndingYear(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setEndingYear(value);
+                        clearFieldError('endingYear');
+                        // Validate on change
+                        if (value.trim()) {
+                          const validation = validateEndingYear(value, startingYear);
+                          if (!validation.valid) {
+                            setFieldError('endingYear', validation.error);
+                          }
+                        }
+                      }}
                       placeholder="e.g., 2028, 2029, etc."
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.endingYear ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && endingYear.trim()) {
                           e.preventDefault();
-                          setEndingYearSubmitted(true);
-                          addUserMessage(`Ending Year: ${endingYear}`);
-                          addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
-                          setTimeout(() => {
-                            setEducationalStep(5);
-                            setEndingYearSubmitted(false);
-                          }, 100);
+                          const validation = validateEndingYear(endingYear, startingYear);
+                          if (validation.valid) {
+                            setEndingYearSubmitted(true);
+                            addUserMessage(`Ending Year: ${endingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(5);
+                              setEndingYearSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('endingYear', validation.error);
+                          }
                         }
                       }}
                     />
+                    {validationErrors.endingYear && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.endingYear}</p>
+                    )}
+                    {startingYear && (
+                      <p className="text-xs text-gray-500 mt-1">Starting year: {startingYear}</p>
+                    )}
                     <div className="flex justify-end mt-2">
                       <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          if (endingYear.trim()) {
+                          const validation = validateEndingYear(endingYear, startingYear);
+                          if (validation.valid) {
                             setEndingYearSubmitted(true);
                             addUserMessage(`Ending Year: ${endingYear}`);
                             addBotMessage(getT('gotIt'), 500);
-                            // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                             setTimeout(() => {
                               setEducationalStep(5);
                               setEndingYearSubmitted(false);
                             }, 100);
+                          } else {
+                            setFieldError('endingYear', validation.error);
                           }
                         }}
                         disabled={!endingYear.trim()}
@@ -1825,28 +1977,30 @@ Guidelines:
                     <Input
                       type="text"
                       value={numberOfSemesters}
-                      onChange={(e) => setNumberOfSemesters(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        // Only allow numbers
+                        if (value === '' || /^\d+$/.test(value)) {
+                          setNumberOfSemesters(value);
+                          clearFieldError('numberOfSemesters');
+                          // Validate on change
+                          if (value.trim()) {
+                            const validation = validateNumber(value, 'Number of semesters', 1, 4);
+                            if (!validation.valid) {
+                              setFieldError('numberOfSemesters', validation.error);
+                            }
+                          }
+                        }
+                      }}
                       placeholder="e.g., 1, 2, etc."
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.numberOfSemesters ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && numberOfSemesters.trim()) {
                           e.preventDefault();
-                          setNumberOfSemestersSubmitted(true);
-                          addUserMessage(`Number of Semesters: ${numberOfSemesters}`);
-                          addBotMessage(getT('gotIt'), 500);
-                          setTimeout(() => {
-                            setEducationalStep(6);
-                            setNumberOfSemestersSubmitted(false);
-                          }, 100);
-                        }
-                      }}
-                    />
-                    <div className="flex justify-end mt-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          if (numberOfSemesters.trim()) {
+                          const validation = validateNumber(numberOfSemesters, 'Number of semesters', 1, 4);
+                          if (validation.valid) {
                             setNumberOfSemestersSubmitted(true);
                             addUserMessage(`Number of Semesters: ${numberOfSemesters}`);
                             addBotMessage(getT('gotIt'), 500);
@@ -1854,6 +2008,32 @@ Guidelines:
                               setEducationalStep(6);
                               setNumberOfSemestersSubmitted(false);
                             }, 100);
+                          } else {
+                            setFieldError('numberOfSemesters', validation.error);
+                          }
+                        }
+                      }}
+                    />
+                    {validationErrors.numberOfSemesters && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.numberOfSemesters}</p>
+                    )}
+                    <p className="text-xs text-gray-500 mt-1">Enter a number between 1 and 4</p>
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          const validation = validateNumber(numberOfSemesters, 'Number of semesters', 1, 4);
+                          if (validation.valid) {
+                            setNumberOfSemestersSubmitted(true);
+                            addUserMessage(`Number of Semesters: ${numberOfSemesters}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(6);
+                              setNumberOfSemestersSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('numberOfSemesters', validation.error);
                           }
                         }}
                         disabled={!numberOfSemesters.trim()}
@@ -2106,35 +2286,68 @@ Guidelines:
                     <Input
                       type="text"
                       value={startingYear}
-                      onChange={(e) => setStartingYear(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setStartingYear(value);
+                        clearFieldError('startingYearAnnual');
+                        // Validate on change
+                        if (value.trim()) {
+                          const validation = validateYear(value);
+                          if (!validation.valid) {
+                            setFieldError('startingYearAnnual', validation.error);
+                          }
+                        }
+                        // Re-validate ending year if it's already set
+                        if (endingYear.trim()) {
+                          const endingValidation = validateEndingYear(endingYear, value);
+                          if (!endingValidation.valid) {
+                            setFieldError('endingYearAnnual', endingValidation.error);
+                          } else {
+                            clearFieldError('endingYearAnnual');
+                          }
+                        }
+                      }}
                       placeholder="e.g., 2024, 2025, etc."
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.startingYearAnnual ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && startingYear.trim()) {
                           e.preventDefault();
-                          setStartingYearSubmitted(true);
-                          addUserMessage(`Starting Year: ${startingYear}`);
-                          addBotMessage(getT('gotIt'), 500);
-                          setTimeout(() => {
-                            setEducationalStep(4);
-                            setStartingYearSubmitted(false);
-                          }, 100);
+                          const validation = validateYear(startingYear);
+                          if (validation.valid) {
+                            setStartingYearSubmitted(true);
+                            addUserMessage(`Starting Year: ${startingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(4);
+                              setStartingYearSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('startingYearAnnual', validation.error);
+                          }
                         }
                       }}
                     />
+                    {validationErrors.startingYearAnnual && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.startingYearAnnual}</p>
+                    )}
                     <div className="flex justify-end mt-2">
                       <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          if (startingYear.trim()) {
+                          const validation = validateYear(startingYear);
+                          if (validation.valid) {
                             setStartingYearSubmitted(true);
                             addUserMessage(`Starting Year: ${startingYear}`);
                             addBotMessage(getT('gotIt'), 500);
-                          setTimeout(() => {
+                            setTimeout(() => {
                               setEducationalStep(4);
                               setStartingYearSubmitted(false);
-                          }, 100);
+                            }, 100);
+                          } else {
+                            setFieldError('startingYearAnnual', validation.error);
                           }
                         }}
                         disabled={!startingYear.trim()}
@@ -2159,28 +2372,27 @@ Guidelines:
                     <Input
                       type="text"
                       value={endingYear}
-                      onChange={(e) => setEndingYear(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setEndingYear(value);
+                        clearFieldError('endingYearAnnual');
+                        // Validate on change
+                        if (value.trim()) {
+                          const validation = validateEndingYear(value, startingYear);
+                          if (!validation.valid) {
+                            setFieldError('endingYearAnnual', validation.error);
+                          }
+                        }
+                      }}
                       placeholder="e.g., 2028, 2029, etc."
-                      className="text-sm border-gray-300 focus:border-primary"
+                      className={`text-sm border-gray-300 focus:border-primary ${
+                        validationErrors.endingYearAnnual ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && endingYear.trim()) {
                           e.preventDefault();
-                          setEndingYearSubmitted(true);
-                          addUserMessage(`Ending Year: ${endingYear}`);
-                          addBotMessage(getT('gotIt'), 500);
-                          setTimeout(() => {
-                            setEducationalStep(6);
-                            setEndingYearSubmitted(false);
-                          }, 100);
-                        }
-                      }}
-                    />
-                    <div className="flex justify-end mt-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          if (endingYear.trim()) {
+                          const validation = validateEndingYear(endingYear, startingYear);
+                          if (validation.valid) {
                             setEndingYearSubmitted(true);
                             addUserMessage(`Ending Year: ${endingYear}`);
                             addBotMessage(getT('gotIt'), 500);
@@ -2188,6 +2400,34 @@ Guidelines:
                               setEducationalStep(6);
                               setEndingYearSubmitted(false);
                             }, 100);
+                          } else {
+                            setFieldError('endingYearAnnual', validation.error);
+                          }
+                        }
+                      }}
+                    />
+                    {validationErrors.endingYearAnnual && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.endingYearAnnual}</p>
+                    )}
+                    {startingYear && (
+                      <p className="text-xs text-gray-500 mt-1">Starting year: {startingYear}</p>
+                    )}
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          const validation = validateEndingYear(endingYear, startingYear);
+                          if (validation.valid) {
+                            setEndingYearSubmitted(true);
+                            addUserMessage(`Ending Year: ${endingYear}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setEducationalStep(6);
+                              setEndingYearSubmitted(false);
+                            }, 100);
+                          } else {
+                            setFieldError('endingYearAnnual', validation.error);
                           }
                         }}
                         disabled={!endingYear.trim()}
