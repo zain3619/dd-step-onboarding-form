@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import UserProfileDropdown from '@/components/UserProfileDropdown';
 import NotificationDropdown from '@/components/NotificationDropdown';
+import { SessionExpiredProvider } from '@/contexts/SessionExpiredContext';
 
 import {
   FileText,
@@ -64,7 +65,8 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="flex bg-primary">
+    <SessionExpiredProvider>
+      <div className="flex bg-primary">
 
       {sidebarOpen && (
         <div
@@ -180,5 +182,6 @@ export default function DashboardLayout({ children }) {
         </main>
       </div>
     </div>
+    </SessionExpiredProvider>
   );
 }

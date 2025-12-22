@@ -68,6 +68,16 @@ export default async function handler(req, res) {
     });
 
     const frappeData = await frappeRes.json();
+    
+    // Check if session has expired
+    if (frappeData.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
+    
     if (!frappeRes.ok || frappeData.exc_type) {
       const msg = frappeData.message || frappeData.exception || "Failed to upload file";
       return res.status(500).json({ success: false, message: msg });

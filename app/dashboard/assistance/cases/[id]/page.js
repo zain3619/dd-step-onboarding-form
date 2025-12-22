@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useUserStore } from '@/lib/store';
+import { useSessionExpired } from '@/contexts/SessionExpiredContext';
 import { t } from '@/lib/translations';
 import { ArrowLeft, Loader2, Calendar, FileText, AlertCircle, CheckCircle, Clock, Save, DockIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ export default function CaseDetailsPage() {
   const [assistanceData, setAssistanceData] = useState([]);
   const userData = useUserStore();
   const profile = userData.profile;
+  const { showSessionExpired } = useSessionExpired();
 
   const fetchCaseDetails = async (profileName) => {
     try {
@@ -37,6 +39,13 @@ export default function CaseDetailsPage() {
         body: JSON.stringify({ profileName, caseId }),
       });
       const data = await response.json();
+      
+      // Check for session expiration
+      if (data.session_expired || data.sessionExpired) {
+        showSessionExpired();
+        return;
+      }
+      
       if (data.success && data.case) {
         setCaseData(data.case);
         setAssistanceData(data?.case?.assistance_requests_reasons || []);
@@ -124,6 +133,12 @@ export default function CaseDetailsPage() {
       });
       
       const data = await response.json();
+      
+      // Check for session expiration
+      if (data.session_expired || data.sessionExpired) {
+        showSessionExpired();
+        return;
+      }
       
       if (data.success) {
         setSuccessMessage('caseUpdatedSuccessfully');

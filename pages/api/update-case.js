@@ -41,8 +41,20 @@ export default async function handler(req, res) {
       body: JSON.stringify(updateData)
     });
 
+    const updatedCase = await updateResponse.json();
+    console.log('Frappe Response Data:', updatedCase);
+    
+    // Check if session has expired
+    if (updatedCase.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
+
     if (!updateResponse.ok) {
-      const errorText = await updateResponse.text();
+      const errorText = JSON.stringify(updatedCase);
       console.error('Frappe API error:', errorText);
       return res.status(400).json(
         { success: false, message: 'Failed to update case in Frappe' },
@@ -50,7 +62,6 @@ export default async function handler(req, res) {
       );
     }
 
-    const updatedCase = await updateResponse.json();
     console.log('Case updated successfully:', updatedCase);
 
     return res.status(200).json({

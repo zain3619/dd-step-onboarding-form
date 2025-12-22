@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Plus, Calendar, Clock, AlertCircle, CheckCircle, FileText, Eye } from 'lucide-react';
 import { useUserStore } from '@/lib/store';
+import { useSessionExpired } from '@/contexts/SessionExpiredContext';
 import { t } from '@/lib/translations';
 import CreateCasePage from './cases/create/page';
 
@@ -16,6 +17,7 @@ export default function AssistancePage() {
   const [casesLoading, setCasesLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const userData = useUserStore();
+  const { showSessionExpired } = useSessionExpired();
 
   const profile = userData.profile;
 
@@ -34,6 +36,13 @@ export default function AssistancePage() {
       });
       
       const data = await response.json();
+      
+      // Check for session expiration
+      if (data.session_expired || data.sessionExpired) {
+        showSessionExpired();
+        return;
+      }
+      
       if (data.success && data.cases) {
         setCases(data.cases);
       }

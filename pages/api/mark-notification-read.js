@@ -40,6 +40,15 @@ export default async function handler(req, res) {
       data: data.data,
     });
 
+    // Check if session has expired
+    if (data.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
+
     // Check for Frappe API errors
     if (!response.ok || data.exc_type || !data.data) {
       const errorMessage = data.message || data.exception || "Failed to update notification";

@@ -76,6 +76,15 @@ export default async function handler(req, res) {
     const profileResult = await getProfileResponse.json();
     console.log('Existing profile lookup:', profileResult);
 
+    // Check if session has expired
+    if (profileResult.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
+
     if (!getProfileResponse.ok || !profileResult.data || profileResult.data.length === 0) {
       console.error('Profile not found for user:', userEmail);
       return res.status(404).json({
@@ -104,6 +113,15 @@ export default async function handler(req, res) {
 
     const frappeData = await frappeResponse.json();
     console.log('Frappe response:', frappeData);
+
+    // Check if session has expired
+    if (frappeData.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
 
     if (!frappeResponse.ok) {
       console.error('Frappe API error:', frappeData);

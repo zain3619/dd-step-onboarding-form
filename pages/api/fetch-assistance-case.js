@@ -40,6 +40,15 @@ export default async function handler(req, res) {
         const data = await response.json();
         console.log('Frappe Response Data:', data);
 
+        // Check if session has expired
+        if (data.session_expired === 1) {
+            return res.status(401).json({
+                success: false,
+                session_expired: true,
+                error: 'Session expired. Please logout and login again.',
+            });
+        }
+
         if (!response.ok || data.exc_type) {
             const errorMessage = data.message || data.exception || 'Failed to fetch assistance cases';
             return res.status(500).json({

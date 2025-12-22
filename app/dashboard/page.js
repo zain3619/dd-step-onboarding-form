@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { useSessionExpired } from '@/contexts/SessionExpiredContext';
 import { t } from "@/lib/translations"
 import {
   FileText,
@@ -27,6 +28,7 @@ import CreateCasePage from "./assistance/cases/create/page"
 export default function DashboardPage() {
   const { data: session } = useSession()
   const { language } = useLanguage()
+  const { showSessionExpired } = useSessionExpired();
   const [greeting, setGreeting] = useState('');
   const [greetingIcon, setGreetingIcon] = useState(Sun);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -103,6 +105,12 @@ const profile  = userData.profile;
         });
 
         const casesData = await casesResponse.json();
+
+        // Check for session expiration
+        if (casesData.session_expired || casesData.sessionExpired) {
+          showSessionExpired();
+          return;
+        }
 
         if (casesData.success && casesData.cases) {
           const fetchedCases = casesData.cases.map(case_item => ({

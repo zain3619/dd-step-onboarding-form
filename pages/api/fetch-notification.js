@@ -46,6 +46,15 @@ export default async function handler(req, res) {
     const notificationData = await notificationResponse.json();
     console.log('Fetched notifications:', notificationData);
 
+    // Check if session has expired
+    if (notificationData.session_expired === 1) {
+      return res.status(401).json({
+        success: false,
+        session_expired: true,
+        error: 'Session expired. Please logout and login again.',
+      });
+    }
+
     // Transform the data to match our notification format
     const notifications = notificationData.data ;
 

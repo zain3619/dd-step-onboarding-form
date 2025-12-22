@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useUserStore } from '@/lib/store';
+import { useSessionExpired } from '@/contexts/SessionExpiredContext';
 import { Bell, UserCircle } from 'lucide-react';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
@@ -17,6 +18,7 @@ const NotificationDropdown = () => {
   const router = useRouter();
   const userData = useUserStore();
   const profile = userData.profile;
+  const { showSessionExpired } = useSessionExpired();
 
   const fetchNotifications = async () => {
     try {
@@ -29,6 +31,13 @@ const NotificationDropdown = () => {
       });
 
       const data = await response.json();
+      
+      // Check for session expiration
+      if (data.session_expired || data.sessionExpired) {
+        showSessionExpired();
+        return;
+      }
+      
       if (data.success) {
         setNotifications(data.notifications || []);
       }
@@ -75,6 +84,13 @@ const NotificationDropdown = () => {
       });
 
       const data = await response.json();
+      
+      // Check for session expiration
+      if (data.session_expired || data.sessionExpired) {
+        showSessionExpired();
+        return;
+      }
+      
       if (data.success) {
         fetchNotifications();
       }
