@@ -57,12 +57,9 @@ export default function LandingPage() {
         </div>
       </div>
     </nav>
-    
 
       {/* Hero Section */}
-       
-      {/* Hero Section */}
-      <section className="relative mt-16  bg-gradient-to-br from-[#3056D3] via-[#3056D3]/90 to-[#3056D3]/80 text-white">
+      <section className="relative mt-16 bg-gradient-to-br from-[#3056D3] via-[#3056D3]/90 to-[#3056D3]/80 text-white">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
@@ -96,14 +93,13 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Section */}
-
-      <section className='py-16 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800'><ClientTransactionStats /></section>
- {/* Congressman Vision Section */}
       <section className="py-16 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+        <ClientTransactionStats />
+      </section>
+
+      {/* Congressman Vision Section */}
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-         
-          
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             {/* Image Section */}
             <div className="relative">
@@ -126,29 +122,23 @@ export default function LandingPage() {
             </div>
 
             {/* Content Section */}
-            <div className="space-y-2">
-            
-             
+            <div className="space-y-6">
               <div className="space-y-4 text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
-                 <div className=" ">
-            <h2 className="text-2xl md:text-3xl lg:text-3xl font-bold text-gray-900 dark:text-white"> 
-               <span className="text-yellow-400">{t('empoweringFilipinos')}</span>{' '} 
-               <span className="text-gray-900 dark:text-white">{t('visionTitle')}</span> 
-             </h2>
-          </div>
-                <p> 
-                   {t('futureBright')} 
-                 </p> 
-                 
-                 <p> 
-                   {t('visionaryPassionate')} 
-                 </p>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4"> 
+                  <span className="text-yellow-400">{t('empoweringFilipinos')}</span>{' '} 
+                  <span className="text-gray-900 dark:text-white">{t('visionTitle')}</span> 
+                </h2>
+                <p className="text-gray-700 dark:text-gray-300"> 
+                  {t('futureBright')} 
+                </p> 
+                <p className="text-gray-700 dark:text-gray-300"> 
+                  {t('visionaryPassionate')} 
+                </p>
               </div>
-              
-              <div className="pt-1">
+              <div className="pt-4">
                 <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"> 
-                   {t('learnMore')} 
-                 </Button>
+                  {t('learnMore')} 
+                </Button>
               </div>
             </div>
           </div>
