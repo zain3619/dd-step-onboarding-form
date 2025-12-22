@@ -625,9 +625,9 @@ export default function LandingPage() {
               <h4 className="text-lg font-semibold mb-4">{t('support')}</h4>
               <ul className="space-y-2 text-blue-100">
                 <li>
-                  <a href="#" className="hover:text-white transition-colors">
+                  <Link href="/faq" className="hover:text-white transition-colors">
                     {t('faq')}
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a href="#" className="hover:text-white transition-colors">
@@ -635,14 +635,14 @@ export default function LandingPage() {
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-white transition-colors">
+                  <Link href="/privacy" className="hover:text-white transition-colors">
                     {t('privacyPolicy')}
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-white transition-colors">
+                  <Link href="/terms" className="hover:text-white transition-colors">
                     {t('termsOfService')}
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
