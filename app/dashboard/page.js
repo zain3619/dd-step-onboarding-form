@@ -20,7 +20,7 @@ import {
   Sunrise,
   Loader2
 } from 'lucide-react';
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useUserStore } from '@/lib/store';
 import Link from "next/link"
 import AllCasesTable from "@/components/AllCasesTable"
@@ -37,7 +37,7 @@ export default function DashboardPage() {
 const profile  = userData.profile;
 
   const [cases, setCases] = useState([]);
-  const [casesLoading, setCasesLoading] = useState(false);
+  const [casesLoading, setCasesLoading] = useState(true);
   const [stats, setStats] = useState([
     {
       title: t('totalCases'),
@@ -86,71 +86,59 @@ const profile  = userData.profile;
       setGreetingIcon(Moon);
     }
   }, [t]);
- useEffect(() => {
-    const fetchCases = async () => {
-    
-      try {
-        setCasesLoading(true);
-        console.log(">>>>>>>>>>>>>>>>>>>", profile?.name);
+  const fetchCases = useCallback(async () => {
+    if (!profile?.name) return;
+    console.log("fetching cases dashboard  " );
+    try {
+ 
+      // Fetch assistance cases
+      const casesResponse = await fetch('/api/fetch-assistance-case', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          profileName: profile?.name
+        })
+      });
 
-        // Fetch assistance cases
-        const casesResponse = await fetch('/api/fetch-assistance-case', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            profileName: profile?.name
-          })
-        });
+      const casesData = await casesResponse.json();
 
-        const casesData = await casesResponse.json();
-
-        // Check for session expiration
-        if (casesData.session_expired || casesData.sessionExpired) {
-          showSessionExpired();
-          return;
-        }
-
-        if (casesData.success && casesData.cases) {
-          const fetchedCases = casesData.cases.map(case_item => ({
-            id: case_item.name,
-            title: case_item.case_title || t('untitledCase'),
-            reason: case_item.reason || 'No reason provided',
-            description: case_item.case_summary || 'No description provided',
-            status: case_item.case_status || 'Pending',
-            priority: case_item.priority || 'Medium',
-            createdAt: new Date(case_item.creation).toLocaleDateString(),
-            statusColor: getStatusColor(case_item.case_status)
-          }));
-
-          setCases(fetchedCases);
-
-          // Calculate stats
-          const totalCases = fetchedCases.length;
-          const activeCases = fetchedCases.filter(c => c.status === 'In Progress' || c.status === 'Open').length;
-          const completedCases = fetchedCases.filter(c => c.status === 'Completed' || c.status === 'Closed').length;
-          const urgentCases = fetchedCases.filter(c => c.priority === 'Critical' || c.priority === 'High').length;
-
-          setStats(prevStats => [
-            { ...prevStats[0], value: totalCases.toString() },
-            { ...prevStats[1], value: activeCases.toString() },
-            { ...prevStats[2], value: completedCases.toString() },
-            { ...prevStats[3], value: urgentCases.toString() }
-          ]);
-        }
-      } catch (error) {
-        console.error('Failed to fetch cases:', error);
-      } finally {
-        setCasesLoading(false);
+      // Check for session expiration
+      if (casesData.session_expired || casesData.sessionExpired) {
+        showSessionExpired();
+        return;
       }
-    };
+ 
+      if (casesData.success && casesData.cases) {
+        const fetchedCases = casesData.cases.map(case_item => ({
+          id: case_item.name,
+          title: case_item.case_title || t('untitledCase'),
+          reason: case_item.reason || 'No reason provided',
+          description: case_item.case_summary || 'No description provided',
+          status: case_item.case_status || 'Pending',
+          priority: case_item.priority || 'Medium',
+          createdAt: new Date(case_item.creation).toLocaleDateString(),
+          statusColor: getStatusColor(case_item.case_status)
+        }));
 
+        setCases(fetchedCases);
+
+      
+      }
+    } catch (error) {
+      console.error('Failed to fetch cases:', error);
+    } finally {
+      setCasesLoading(false);
+    }
+  }, [profile, t, showSessionExpired]);
+
+  useEffect(() => {
     fetchCases();
-  }, [profile]);
+  }, [fetchCases]);
   
 
-  const user = session?.user
+
  const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
       case 'completed':
@@ -251,7 +239,13 @@ const profile  = userData.profile;
       {/* Demo: Global Profile Data Access */}
       {/* <UserProfileDisplay /> */}
     </div>
-    <CreateCasePage isDialogOpen={isDialogOpen} setIsDialogOpen={setIsDialogOpen} />
+    <CreateCasePage 
+      isDialogOpen={isDialogOpen} 
+      setIsDialogOpen={setIsDialogOpen}
+      onCaseCreated={() => {
+        fetchCases();
+      }}
+    />
       
        
 

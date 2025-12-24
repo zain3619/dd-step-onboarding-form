@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -27,6 +27,9 @@ export default function SignInPage() {
   const [loginType, setLoginType] = useState("email");
   const [error, setError] = useState("");
   const router = useRouter();
+ 
+
+
 
   const handleCredentialsSignIn = async (e) => {
     e.preventDefault();
@@ -122,6 +125,7 @@ export default function SignInPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5 sm:space-y-6 px-6 sm:px-8 pb-8 sm:pb-10">
+         
             {error && (
               <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                 <AlertDescription className="text-sm">{error}</AlertDescription>
