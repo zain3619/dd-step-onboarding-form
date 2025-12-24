@@ -275,7 +275,7 @@ export default function VerifyOTP() {
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
-                    className={`w-14 h-14 text-center text-xl font-bold border-2 rounded-xl transition-all duration-200 ${
+                    className={`w-12 h-12 text-center text-lg sm:text-xl font-bold border-2 rounded-xl transition-all duration-200 ${
                       digit 
                         ? "border-primary bg-primary/10 shadow-sm" 
                         : "border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white hover:border-gray-400"

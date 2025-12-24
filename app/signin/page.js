@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn, getSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { t } from "@/lib/translations";
-import { Eye, EyeOff, Mail, Phone, Lock, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Phone, Lock, Loader2, CheckCircle2 } from "lucide-react";
 
 export default function SignInPage() {
   const [email, setEmail] = useState("");
@@ -26,7 +26,35 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [loginType, setLoginType] = useState("email");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Get success message from URL params
+  useEffect(() => {
+    const successMessage = searchParams.get("success");
+    if (successMessage) {
+      setSuccess(decodeURIComponent(successMessage));
+      // Clear the success parameter from URL without reload
+      const url = new URL(window.location.href);
+      url.searchParams.delete("success");
+      window.history.replaceState({}, "", url.pathname + url.search);
+      
+      // Auto-dismiss success message after 5 seconds
+      // const timer = setTimeout(() => {
+      //   setSuccess("");
+      // }, 5000);
+      
+      // return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
+
+  // Clear success message when user starts typing
+  useEffect(() => {
+    if (success && (email || password)) {
+      setSuccess("");
+    }
+  }, [email, password, success]);
 
   const handleCredentialsSignIn = async (e) => {
     e.preventDefault();
@@ -122,6 +150,23 @@ export default function SignInPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5 sm:space-y-6 px-6 sm:px-8 pb-8 sm:pb-10">
+            {success && (
+              <Alert className="border-green-200 bg-green-50 text-green-800 animate-in fade-in slide-in-from-top-2">
+                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <AlertDescription className="text-sm font-medium flex items-center justify-between">
+                  <span>{success}</span>
+                  <button
+                    onClick={() => setSuccess("")}
+                    className="ml-2 text-green-600 hover:text-green-800 transition-colors"
+                    aria-label="Dismiss"
+                  >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </AlertDescription>
+              </Alert>
+            )}
             {error && (
               <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
                 <AlertDescription className="text-sm">{error}</AlertDescription>
