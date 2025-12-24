@@ -27,7 +27,7 @@ export default function SignInPage() {
   const [loginType, setLoginType] = useState("email");
   const [error, setError] = useState("");
   const router = useRouter();
-  const searchParams = useSearchParams();
+ 
 
 
 
