@@ -40,6 +40,7 @@ import {
   BarangayCityofMati,
 } from '@/lib/constants/municipalities';
 import { collageList } from '@/lib/collage-list/collage-list';
+import { DOH_HOSPITAL_LIST } from '@/lib/doh-hospital-list/doh-hospital-list';
 
 const languageOptions = [
   { code: 'en', name: 'English', nativeName: 'English', flag: 'US' },
@@ -106,7 +107,9 @@ export default function CreateCasePage({ isDialogOpen,
   // Medical Assistance fields
   const [medicalAssistanceType, setMedicalAssistanceType] = useState(''); // 'Medicine (DSWD)' or 'Hospital (DOH / DSWD – rare)'
   const [medicalAssistanceTypeSubmitted, setMedicalAssistanceTypeSubmitted] = useState(false);
-  const [medicalStep, setMedicalStep] = useState(0); // Track medical sub-steps: 0=type selection, 1=documents
+  const [selectedHospital, setSelectedHospital] = useState(''); // Selected hospital from DOH_HOSPITAL_LIST
+  const [hospitalSubmitted, setHospitalSubmitted] = useState(false);
+  const [medicalStep, setMedicalStep] = useState(0); // Track medical sub-steps: 0=type selection, 1=hospital selection (if Hospital type), 2=documents
   // Educational Assistance fields
   const [selectedSchool, setSelectedSchool] = useState('');
   const [schoolSubmitted, setSchoolSubmitted] = useState(false);
@@ -331,6 +334,7 @@ ${whoFor === getT('relative') ? `
 - Selected service type: ${selectedService}
 ${selectedService === 'Medical Assistance' && medicalAssistanceType ? `
 - Medical Assistance Type: ${medicalAssistanceType}
+${medicalAssistanceType === 'Hospital (DOH / DSWD – rare)' && selectedHospital ? `- Selected Hospital: ${selectedHospital}` : ''}
 ` : ''}
 ${selectedService === 'Educational Assistance' ? `
 - School: ${selectedSchool === 'Others' ? (institutionName || 'Not specified') : (selectedSchool || 'Not specified')}
@@ -477,6 +481,7 @@ Guidelines:
         relative_date_of_birth: relativeDob || '',
         selected_school: selectedSchool || '',
         institution_name: institutionName || '',
+        selected_hospital: selectedHospital || '',
         academic_system: academicSystem || '',
         starting_year: startingYear || '',
         ending_year: endingYear || '',
@@ -523,6 +528,8 @@ Guidelines:
         setUrgency('');
         setMedicalAssistanceType('');
         setMedicalAssistanceTypeSubmitted(false);
+        setSelectedHospital('');
+        setHospitalSubmitted(false);
         setMedicalStep(0);
         setSelectedSchool('');
         setSchoolSubmitted(false);
@@ -602,7 +609,12 @@ Guidelines:
           switch (medicalStep) {
             case 0: // Type selection
               return !!medicalAssistanceType;
-            case 1: // Documents + Reason (combined)
+            case 1: // Hospital selection (only for Hospital type)
+              if (medicalAssistanceType === 'Hospital (DOH / DSWD – rare)') {
+                return !!selectedHospital;
+              }
+              return false;
+            case 2: // Documents + Reason (combined)
               return !!userReason.trim() && allDocumentsUploaded;
             default:
               return false;
@@ -672,11 +684,22 @@ Guidelines:
     if (step === 5 && selectedService === 'Medical Assistance') {
       // Handle medical assistance sub-steps
       if (medicalStep === 0 && canProceed()) {
-        // After type selection, move to documents + reason (combined)
+        // After type selection
+        if (medicalAssistanceType === 'Hospital (DOH / DSWD – rare)') {
+          // If Hospital type, move to hospital selection
         setMedicalStep(1);
+        } else {
+          // If Medicine type, move directly to documents + reason
+          setMedicalStep(2);
+        }
         setError(null);
         return;
       } else if (medicalStep === 1 && canProceed()) {
+        // After hospital selection, move to documents + reason
+        setMedicalStep(2);
+        setError(null);
+        return;
+      } else if (medicalStep === 2 && canProceed()) {
         // After documents + reason, move to AI generation (urgency auto-determined)
         setStep(7);
         setError(null);
@@ -726,7 +749,7 @@ Guidelines:
     // Handle step 7 (AI Generation) - go back to previous step based on service type
     if (step === 7 && !aiData.case_title) {
       if (selectedService === 'Medical Assistance') {
-        setMedicalStep(1);
+        setMedicalStep(2);
         setStep(5);
         setError(null);
         return;
@@ -756,7 +779,7 @@ Guidelines:
     }
     if (step === 6 && selectedService === 'Medical Assistance') {
       // Going back from urgency to documents + reason for medical assistance
-      setMedicalStep(1);
+      setMedicalStep(2);
       setStep(5);
       setError(null);
       return;
@@ -818,6 +841,8 @@ Guidelines:
         // Clear all service-specific state
         setMedicalAssistanceType('');
         setMedicalAssistanceTypeSubmitted(false);
+        setSelectedHospital('');
+        setHospitalSubmitted(false);
         setMedicalStep(0);
         setSelectedSchool('');
         setSchoolSubmitted(false);
@@ -856,6 +881,8 @@ Guidelines:
           setEducationalStep(0);
         } else if (selectedService === 'Medical Assistance') {
           setMedicalStep(0);
+          setSelectedHospital('');
+          setHospitalSubmitted(false);
         } else if (selectedService === 'Burial Assistance') {
           setBurialStep(0);
         }
@@ -928,6 +955,8 @@ Guidelines:
           setUrgency('');
           setMedicalAssistanceType('');
           setMedicalAssistanceTypeSubmitted(false);
+          setSelectedHospital('');
+          setHospitalSubmitted(false);
           setMedicalStep(0);
           setSelectedSchool('');
           setSchoolSubmitted(false);
@@ -1419,7 +1448,7 @@ Guidelines:
                           addBotMessage('Please upload the Prescription.', 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setMedicalStep(1);
+                            setMedicalStep(2); // Skip hospital selection, go directly to documents
                             setMedicalAssistanceTypeSubmitted(false);
                           }, 100);
                         }}
@@ -1437,10 +1466,10 @@ Guidelines:
                           setMedicalAssistanceTypeSubmitted(true);
                           setMedicalAssistanceType('Hospital (DOH / DSWD – rare)');
                           addUserMessage('Hospital (DOH / DSWD – rare)');
-                          addBotMessage('Please upload the Statement of Account from the Hospital.', 500);
+                          addBotMessage('Please select the hospital.', 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
                           setTimeout(() => {
-                            setMedicalStep(1);
+                            setMedicalStep(1); // Go to hospital selection step
                             setMedicalAssistanceTypeSubmitted(false);
                           }, 100);
                         }}
@@ -1456,8 +1485,45 @@ Guidelines:
             </div>
           )}
 
+          {/* Step 5: Medical Assistance - Hospital Selection */}
+          {step === 5 && selectedService === 'Medical Assistance' && medicalStep === 1 && medicalAssistanceType === 'Hospital (DOH / DSWD – rare)' && !hospitalSubmitted && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="w-full">
+                    <p className="text-sm text-gray-900 mb-3">Which hospital are you applying for?</p>
+                    <SearchableSelect
+                      options={DOH_HOSPITAL_LIST.map((h, i) => ({
+                        id: i,
+                        value: h.hospital,
+                        label: h.hospital
+                      }))}
+                      value={selectedHospital}
+                      onValueChange={(value) => {
+                        setSelectedHospital(value);
+                        if (value) {
+                          setHospitalSubmitted(true);
+                          addUserMessage(value);
+                          addBotMessage('Please upload the Statement of Account from the Hospital.', 500);
+                          setTimeout(() => {
+                            setMedicalStep(2); // Move to documents + reason step
+                            setHospitalSubmitted(false);
+                          }, 100);
+                        }
+                      }}
+                      placeholder="Search and select hospital..."
+                      searchPlaceholder="Type to search hospitals..."
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Step 5: Medical Assistance - Documents + Reason */}
-          {step === 5 && selectedService === 'Medical Assistance' && medicalStep === 1 && (
+          {step === 5 && selectedService === 'Medical Assistance' && medicalStep === 2 && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
@@ -1486,6 +1552,8 @@ Guidelines:
                     <p className="text-sm text-gray-900 mb-3">
                       {medicalAssistanceType === 'Medicine (DSWD)'
                         ? 'Please upload the Prescription.'
+                        : selectedHospital
+                        ? `Please upload the Statement of Account from ${selectedHospital}.`
                         : 'Please upload the Statement of Account from the Hospital.'}
                     </p>
                     {requiredDocs.length > 0 && (
@@ -2768,6 +2836,12 @@ Guidelines:
                           <span className="font-medium">{medicalAssistanceType}</span>
                         </div>
                       )} */}
+                      {selectedService === 'Medical Assistance' && selectedHospital && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Selected Hospital:</span>
+                          <span className="font-medium">{selectedHospital}</span>
+                        </div>
+                      )}
                       {selectedService === 'Educational Assistance' && (
                         <>
                           {(selectedSchool || institutionName) && (
