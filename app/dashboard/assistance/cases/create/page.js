@@ -25,7 +25,11 @@ import {
   MessageCircle,
   Globe,
   ChevronLeft,
+  CalendarIcon,
 } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { format } from 'date-fns';
 import { SERVICE_DOCUMENT_MAP } from '@/lib/constants/document-requirements';
 import { useUserStore } from '@/lib/store';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -94,6 +98,7 @@ export default function CreateCasePage({ isDialogOpen,
   const [whoFor, setWhoFor] = useState('');
   const [age, setAge] = useState('');
   const [ageSubmitted, setAgeSubmitted] = useState(false);
+  const [dateOfBirth, setDateOfBirth] = useState(''); // Date of birth for "myself"
   const [relativeName, setRelativeName] = useState('');
   const [relativeDob, setRelativeDob] = useState('');
   const [relativeInfoSubmitted, setRelativeInfoSubmitted] = useState(false);
@@ -311,7 +316,7 @@ export default function CreateCasePage({ isDialogOpen,
     try {
       const languageName = languageOptions.find((l) => l.code === selectedLanguage)?.nativeName ?? 'English';
 
-      const system = 'You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases. You return ONLY valid JSON with keys: case_title, case_reason, case_summary, urgency.';
+      const system = 'You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases. You return ONLY valid JSON with keys: case_title, case_reason, case_summary, urgency. Do NOT include agency names (DSWD, CHED, DOH) in case_reason or case_summary.';
       const prompt = `You are a friendly, formal, and supportive chatbot assistant that helps users create social assistance cases.
 
 **IMPORTANT: Generate the case details in ${languageName} language. All output (case_title, case_reason, case_summary, urgency) must be written in ${languageName}.**
@@ -367,8 +372,8 @@ Analyze the user's explanation and situation to determine the appropriate urgenc
 Output format (JSON only):
 {
   "case_title": "Short 5-8 word title in ${languageName}",
-  "case_reason": "1-2 sentence explanation of why assistance is needed in ${languageName}",
-  "case_summary": "3-6 sentence detailed description, summarizing the situation clearly and respectfully in ${languageName}",
+  "case_reason": "1-2 sentence explanation of why assistance is needed in ${languageName} (DO NOT include agency names like DSWD, CHED, DOH)",
+  "case_summary": "3-6 sentence detailed description, summarizing the situation clearly and respectfully in ${languageName} (DO NOT include agency names like DSWD, CHED, DOH)",
   "urgency": "Low" | "Medium" | "High" | "Critical"
 }
 
@@ -376,6 +381,7 @@ Guidelines:
 - Tone: warm, human, supportive.
 - Mention relevant context based on service type.
 - Do NOT repeat user answers verbatim.
+- **IMPORTANT: Do NOT include agency names (DSWD, CHED, DOH) in case_reason or case_summary. Write the content naturally without mentioning these agency names.**
 - Return ONLY valid JSON.`;
 
       const resp = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -403,10 +409,22 @@ Guidelines:
       else if (content.startsWith('```')) content = content.replace(/```\n?/g, '');
 
       const parsed = JSON.parse(content);
+      
+      // Helper function to remove agency names from text
+      const removeAgencyNames = (text) => {
+        if (!text) return text;
+        return text
+          .replace(/\bDSWD\b/gi, '')
+          .replace(/\bCHED\b/gi, '')
+          .replace(/\bDOH\b/gi, '')
+          .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+          .trim();
+      };
+      
       setAiData({
         case_title: parsed.case_title ?? '',
-        case_reason: parsed.case_reason ?? '',
-        case_summary: parsed.case_summary ?? '',
+        case_reason: removeAgencyNames(parsed.case_reason ?? ''),
+        case_summary: removeAgencyNames(parsed.case_summary ?? ''),
       });
       // Set urgency from AI response
       if (parsed.urgency && ['Low', 'Medium', 'High', 'Critical'].includes(parsed.urgency)) {
@@ -517,6 +535,7 @@ Guidelines:
         setWhoFor('');
         setAge('');
         setAgeSubmitted(false);
+        setDateOfBirth('');
         setRelativeName('');
         setRelativeDob('');
         setRelativeInfoSubmitted(false);
@@ -597,8 +616,9 @@ Guidelines:
           const ageValid = age ? validateAge(age).valid : false;
           return !!relativeName.trim() && ageValid && !!relativeDob;
         }
+        // For "myself", require date of birth and valid age
         const ageValidation = age ? validateAge(age).valid : false;
-        return ageValidation;
+        return !!dateOfBirth && ageValidation;
       case 3:
         return !!municipality && !!barangay;
       case 4:
@@ -828,6 +848,7 @@ Guidelines:
         // Going back to step 2 (Age/Relative Info) - clear age and related fields
         setAge('');
         setAgeSubmitted(false);
+        setDateOfBirth('');
         setRelativeName('');
         setRelativeDob('');
         setRelativeInfoSubmitted(false);
@@ -944,6 +965,7 @@ Guidelines:
           setWhoFor('');
           setAge('');
           setAgeSubmitted(false);
+          setDateOfBirth('');
           setRelativeName('');
           setRelativeDob('');
           setRelativeInfoSubmitted(false);
@@ -1123,16 +1145,46 @@ Guidelines:
                         className="justify-start bg-white hover:bg-primary hover:text-primary-foreground"
                         onClick={() => {
                           setWhoFor(getT('myself'));
-                          setAge('');
-                          setAgeSubmitted(false);
+                          // Pre-fill data from profile for "myself"
+                          if (profile) {
+                            // Pre-fill date of birth
+                            if (profile.date_of_birth) {
+                              setDateOfBirth(profile.date_of_birth);
+                              // Calculate and set age from date of birth
+                              const calculatedAge = calculateAge(profile.date_of_birth);
+                              setAge(calculatedAge);
+                            } else if (profile.age) {
+                              // If no date of birth but age exists, set age only
+                              setAge(profile.age);
+                              setDateOfBirth('');
+                            } else {
+                              setAge('');
+                              setDateOfBirth('');
+                            }
+                            
+                            // Pre-fill municipality and barangay
+                            if (profile.municipality) {
+                              setMunicipality(profile.municipality);
+                            }
+                            if (profile.barangay) {
+                              setBarangay(profile.barangay);
+                            }
+                          } else {
+                            // If no profile, clear fields
+                            setAge('');
+                            setDateOfBirth('');
+                            setMunicipality('');
+                            setBarangay('');
+                          }
+                          setAgeSubmitted(false); // Reset to allow user to verify/edit
                           setRelativeName('');
                           setRelativeDob('');
                           setRelativeInfoSubmitted(false);
                           addUserMessage(getT('myself'));
                           addBotMessage(getT('gotIt'), 500);
-                          // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
+                          // Always go to step 2 to show pre-filled fields
                           setTimeout(() => {
-                          setStep(2);
+                            setStep(2);
                           }, 100);
                         }}
                       >
@@ -1146,11 +1198,15 @@ Guidelines:
                         className="justify-start bg-white hover:bg-primary hover:text-primary-foreground"
                         onClick={() => {
                           setWhoFor(getT('relative'));
+                          // Clear all pre-filled data for manual entry
                           setAge('');
                           setAgeSubmitted(false);
+                          setDateOfBirth('');
                           setRelativeName('');
                           setRelativeDob('');
                           setRelativeInfoSubmitted(false);
+                          setMunicipality(''); // Clear municipality for manual entry
+                          setBarangay(''); // Clear barangay for manual entry
                           addUserMessage(getT('relative'));
                           addBotMessage(getT('understand'), 500);
                           // Wait for bot message to complete (500ms delay + 800ms typing = 100ms)
@@ -1169,53 +1225,91 @@ Guidelines:
             </div>
           )}
 
-          {/* Step 2: Age (for Myself) */}
+          {/* Step 2: Date of Birth and Age (for Myself) */}
           {step === 2 && whoFor !== getT('relative') && !ageSubmitted && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
                   <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <div className="w-full">
-                    <p className="text-sm text-gray-900 mb-3">{t('enterAge')}</p>
-                    <Input
-                      type="number"
-                      min="0"
-                      max="120"
-                      value={age}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setAge(value);
-                        clearFieldError('age');
-                        // Validate on change
-                        if (value.trim()) {
-                          const validation = validateAge(value);
-                          if (!validation.valid) {
-                            setFieldError('age', validation.error);
-                          }
-                        }
-                      }}
-                      placeholder={t('enterAgePlaceholder')}
-                      className={`text-sm border-gray-300 focus:border-primary ${
-                        validationErrors.age ? 'border-red-500 focus:border-red-500' : ''
-                      }`}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && age) {
-                          e.preventDefault();
-                          const validation = validateAge(age);
-                          if (validation.valid) {
-                            setAgeSubmitted(true);
-                            addUserMessage(age);
-                            addBotMessage(getT('gotIt'), 500);
-                            setTimeout(() => {
-                              setStep(3);
-                              setAgeSubmitted(false);
-                            }, 100);
-                          } else {
-                            setFieldError('age', validation.error);
-                          }
-                        }
-                      }}
-                    />
+                  <div className="w-full space-y-3">
+                    {/* Show full name if available from profile */}
+                    {profile?.full_name && (
+                      <div className="p-2 bg-blue-50 border border-blue-100 rounded text-xs">
+                        <span className="text-gray-600">{t('fullName') || 'Full name'}: </span>
+                        <span className="font-medium text-gray-900">{profile.full_name}</span>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      {/* <Label className="text-sm text-gray-900">
+                        {dateOfBirth ? t('verifyDateOfBirth') || 'Please verify your date of birth (pre-filled from profile):' : t('enterDateOfBirth') || 'Please enter your date of birth:'}
+                      </Label> */}
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={`w-full justify-start text-left font-normal text-sm ${
+                              !dateOfBirth ? 'text-muted-foreground' : ''
+                            } ${validationErrors.age ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-primary'}`}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dateOfBirth ? (
+                              format(new Date(dateOfBirth), 'dd/MM/yyyy')
+                            ) : (
+                              <span>{t('dateOfBirth') || 'Pick a date'}</span>
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={dateOfBirth ? new Date(dateOfBirth) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                // Convert Date to YYYY-MM-DD format
+                                const year = date.getFullYear();
+                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                const day = String(date.getDate()).padStart(2, '0');
+                                const dob = `${year}-${month}-${day}`;
+                                setDateOfBirth(dob);
+                                // Auto-calculate age when date of birth changes
+                                const calculatedAge = calculateAge(dob);
+                                setAge(calculatedAge);
+                                clearFieldError('age');
+                                // Validate age
+                                if (calculatedAge) {
+                                  const validation = validateAge(calculatedAge);
+                                  if (!validation.valid) {
+                                    setFieldError('age', validation.error);
+                                  }
+                                }
+                              } else {
+                                setDateOfBirth('');
+                                setAge('');
+                              }
+                            }}
+                            disabled={(date) => date > new Date()}
+                            captionLayout="dropdown"
+                            fromYear={1900}
+                            toYear={new Date().getFullYear()}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <div className="space-y-2">
+                      {/* <Label className="text-sm text-gray-900">
+                        {t('age') || 'Age'} {t('autoCalculated') || '(auto-calculated)'}
+                      </Label> */}
+                      <Input
+                        type="number"
+                        min="0"
+                        max="120"
+                        value={age}
+                        disabled ={!age && !dateOfBirth}
+                        readOnly
+                        placeholder={dateOfBirth ? t('age') || 'Age (auto-calculated)' : t('age') || 'Age'}
+                        className="text-sm border-gray-300 bg-gray-50 cursor-not-allowed"
+                      />
+                    </div>
                     {validationErrors.age && (
                       <p className="text-xs text-red-600 mt-1">{validationErrors.age}</p>
                     )}
@@ -1224,10 +1318,15 @@ Guidelines:
                         type="button"
                         size="sm"
                         onClick={() => {
+                          // Validate that we have date of birth and age
+                          if (!dateOfBirth) {
+                            setFieldError('age', 'Date of birth is required');
+                            return;
+                          }
                           const validation = validateAge(age);
                           if (validation.valid) {
                             setAgeSubmitted(true);
-                            addUserMessage(age);
+                            addUserMessage(`${format(new Date(dateOfBirth), 'dd/MM/yyyy')} (Age: ${age})`);
                             addBotMessage(getT('gotIt'), 500);
                             setTimeout(() => {
                               setStep(3);
@@ -1237,7 +1336,7 @@ Guidelines:
                             setFieldError('age', validation.error);
                           }
                         }}
-                        disabled={!age}
+                        disabled={!dateOfBirth || !age}
                       >
                         {t('continue')}
                       </Button>
@@ -1264,29 +1363,66 @@ Guidelines:
                       className="text-sm border-gray-300 focus:border-primary"
                     />
                    
-                    <Input
-                      type="date"
-                      value={relativeDob}
-                      onChange={(e) => {
-                        const dob = e.target.value;
-                        setRelativeDob(dob);
-                        if (dob) {
-                          const calculatedAge = calculateAge(dob);
-                          setAge(calculatedAge);
-                        }
-                      }}
-                      placeholder={t('dateOfBirth') || 'Date of birth'}
-                      className="text-sm border-gray-300 focus:border-primary"
-                    />
+                    <div className="space-y-2">
+                      {/* <Label className="text-sm text-gray-900">
+                        {t('dateOfBirth') || 'Date of birth'}
+                      </Label> */}
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={`w-full justify-start text-left font-normal text-sm ${
+                              !relativeDob ? 'text-muted-foreground' : ''
+                            } border-gray-300 focus:border-primary`}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {relativeDob ? (
+                              format(new Date(relativeDob), 'dd/MM/yyyy')
+                            ) : (
+                              <span>{t('dateOfBirth') || 'Pick a date'}</span>
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={relativeDob ? new Date(relativeDob) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                // Convert Date to YYYY-MM-DD format
+                                const year = date.getFullYear();
+                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                const day = String(date.getDate()).padStart(2, '0');
+                                const dob = `${year}-${month}-${day}`;
+                                setRelativeDob(dob);
+                                // Auto-calculate age when date of birth changes
+                                if (dob) {
+                                  const calculatedAge = calculateAge(dob);
+                                  setAge(calculatedAge);
+                                }
+                              } else {
+                                setRelativeDob('');
+                                setAge('');
+                              }
+                            }}
+                            disabled={(date) => date > new Date()}
+                            captionLayout="dropdown"
+                            fromYear={1900}
+                            toYear={new Date().getFullYear()}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                      <Input
                       type="number"
-                      readOnly
+                      
                       min="0"
                       max="120"
                       value={age}
+                      disabled ={!age ||!relativeDob}
                       onChange={(e) => setAge(e.target.value)}
-                      placeholder={relativeDob ? t('age') || 'Age (auto-calculated)' : t('age') || 'Age'}
-                      className="text-sm border-gray-300 focus:border-primary"
+                      placeholder={relativeDob ? `${t('age')} (${t('autoCalculated')})` : `${t('age')} (${t('autoCalculated')})`}
+                      className="text-sm border-gray-300 focus:border-primary cursor-not-allowed"
                     />
                     <div className="flex justify-end">
                       <Button
@@ -1295,7 +1431,7 @@ Guidelines:
                         onClick={() => {
                           if (relativeName.trim() && age && relativeDob) {
                             setRelativeInfoSubmitted(true);
-                            addUserMessage(`${relativeName} / ${age} / ${relativeDob}`);
+                            addUserMessage(`${relativeName} / ${age} / ${format(new Date(relativeDob), 'dd/MM/yyyy')}`);
                             addBotMessage(getT('gotIt'), 500);
                             setTimeout(() => {
                               setStep(3);
@@ -1315,13 +1451,17 @@ Guidelines:
           )}
 
           {/* Step 3: Municipality & Barangay */}
-          {step === 3 && (!municipality || !barangay) && (
+          {step === 3 && (
             <div className="flex justify-start animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 max-w-[80%]">
                 <div className="flex items-start gap-2">
                   <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <div className="w-full space-y-3">
-                    <p className="text-sm text-gray-900 mb-3">{t('selectMunicipality')}</p>
+                    <p className="text-sm text-gray-900 mb-3">
+                      {municipality && barangay 
+                        ? t('verifyLocation') || 'Please verify your location (pre-filled from profile):'
+                        : t('selectMunicipality')}
+                    </p>
                     <SearchableSelect
                       options={GetAllMunicipalities.map((m,i) => ({   id: i, value: m.name, label: m.name }))}
                       value={municipality}
@@ -1356,6 +1496,24 @@ Guidelines:
                           disabled={!municipality}
                         />
                       </>
+                    )}
+                    {/* Show continue button if both are pre-filled (for "myself" case) */}
+                    {municipality && barangay && whoFor === getT('myself') && (
+                      <div className="flex justify-end mt-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            addUserMessage(`${municipality}, ${barangay}`);
+                            addBotMessage(getT('gotIt'), 500);
+                            setTimeout(() => {
+                              setStep(4); // Next: Service Type
+                            }, 100);
+                          }}
+                        >
+                          {t('continue')}
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -2776,11 +2934,7 @@ Guidelines:
                         {t('continue')}
                       </Button>
                     </div>
-                    {/* {requiredDocs.length > 0 && !allDocumentsUploaded && (
-                      <p className="text-xs text-amber-600 mt-2 text-right">
-                        {t('pleaseUploadAllRequiredDocuments') || 'Please upload all required documents to continue'}
-                      </p>
-                    )} */}
+                   
                   </div>
                 </div>
               </div>
@@ -2904,22 +3058,10 @@ Guidelines:
                               <span className="font-medium">{currentYearLevel}</span>
                             </div>
                           )}
-                          {/* {assistanceType && (
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">Assistance Type:</span>
-                              <span className="font-medium">
-                                {assistanceType}
-                                {assistanceType === 'DSWD' && dswdAssistanceType && ` - ${dswdAssistanceType === 'Thesis' ? 'Thesis Assistance' : 'On-The-Job Training Assistance'}`}
-                                {assistanceType === 'CHED' && ' (Scholarship)'}
-                              </span>
-                            </div>
-                          )} */}
+                       
                         </>
                       )}
-                      {/* <div className="flex justify-between">
-                        <span className="text-gray-600">{t('howUrgentIsThis')}:</span>
-                        <span className="font-medium">{urgency}</span>
-                      </div> */}
+                   
                     </div>
 
                     {!generating && (
