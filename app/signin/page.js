@@ -221,9 +221,17 @@ export default function SignInPage() {
 
               {/* Password Input */}
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
-                  {t('password') || 'Password'}
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
+                    {t('password') || 'Password'}
+                  </Label>
+                  <Link 
+                    href="/forgot-password" 
+                    className="text-sm text-primary hover:underline font-medium"
+                  >
+                    {t('forgotPassword') || 'Forgot password?'}
+                  </Link>
+                </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-gray-400" />
