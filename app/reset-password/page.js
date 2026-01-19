@@ -255,7 +255,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md">
         <Card className="border-0 sm:border border-gray-200 shadow-lg sm:shadow-xl bg-white">
           <CardHeader className="space-y-2 pb-3 sm:pb-5 pt-8 sm:pt-8 px-6 sm:px-8">
-            <CardTitle className="text-2xl sm:text-3xl font-bold text-center text-gray-900 tracking-tight">
+            <CardTitle className="text-xl sm:text-xl font-bold text-center text-gray-900 tracking-tight">
               {step === 1 ? (t('verifyOTP') || 'Verify OTP') : (t('resetPassword') || 'Reset Password')}
             </CardTitle>
             <CardDescription className="text-center text-sm sm:text-base text-gray-500 mt-2">
