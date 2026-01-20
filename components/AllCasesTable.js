@@ -74,14 +74,14 @@ const AllCasesTable = ({
               <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <p className="text-gray-600 mb-2">{t('noCasesFound')}</p>
               <p className="text-sm text-gray-500">{t('createFirstCase')}</p>
-              {showCreateButton && (
+              {/* {showCreateButton && (
                 <Link href={createButtonHref} className="inline-block mt-4">
                   <Button type="button">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('createCase')}
                   </Button>
                 </Link>
-              )}
+              )} */}
             </div>
           ) : (
             <div className="overflow-x-auto">
