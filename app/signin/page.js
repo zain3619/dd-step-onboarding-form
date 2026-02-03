@@ -291,7 +291,7 @@ export default function SignInPage() {
             </div>
 
             {/* Divider */}
-            <div className="relative ">
+            {/* <div className="relative ">
               <div className="absolute inset-0 flex items-center">
                 <Separator className="w-full" />
               </div>
@@ -300,10 +300,10 @@ export default function SignInPage() {
                   {t('orContinueWith') || 'Or continue with'}
                 </span>
               </div>
-            </div>
+            </div> */}
 
             {/* Social Login Buttons */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* <div className="grid grid-cols-2 gap-3">
               <Button
                 type="button"
                 className="w-full h-12 border-2 border-gray-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 transition-all duration-200 font-medium"
@@ -330,7 +330,7 @@ export default function SignInPage() {
                 </svg>
                 <span className="hidden sm:inline">Google</span>
               </Button>
-            </div>
+            </div> */}
           </CardContent>
         </Card>
       </div>
