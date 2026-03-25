@@ -286,3 +286,11 @@ export default function SignUp() {
   
   )
 }
+
+
+
+
+
+
+
+
