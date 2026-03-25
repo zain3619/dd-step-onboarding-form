@@ -1991,18 +1991,26 @@ export default function CreateProfilePage() {
   useEffect(() => {
     if (!mounted) return;
 
-    // Initial spotlight update with multiple attempts
-    updateSpotlight();
-    const t1 = setTimeout(updateSpotlight, 100);
-    const t2 = setTimeout(updateSpotlight, 500);
+    // Multiple attempts to ensure the spotlight catches the element after all transitions/layout
+    const attempts = [0, 100, 300, 800, 1500];
+    const timers = attempts.map(delay => setTimeout(updateSpotlight, delay));
 
     window.addEventListener('scroll', updateSpotlight, { passive: true });
     window.addEventListener('resize', updateSpotlight);
-    if (!isFinished) speak(activeField.question);
+
+    // Slight delay for the very first speak call to ensure speechSynthesis is ready
+    let speakTimer;
+    if (!isFinished) {
+      if (guideIndex === 0) {
+        speakTimer = setTimeout(() => speak(activeField.question), 1000);
+      } else {
+        speak(activeField.question);
+      }
+    }
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      timers.forEach(clearTimeout);
+      if (speakTimer) clearTimeout(speakTimer);
       window.removeEventListener('scroll', updateSpotlight);
       window.removeEventListener('resize', updateSpotlight);
     };
