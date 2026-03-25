@@ -1426,7 +1426,7 @@
 //       if (isMuted) return;
 //       window.speechSynthesis.cancel();
 //       const utterance = new SpeechSynthesisUtterance(text);
-      
+
 //       // Setting language for voice (Best effort based on browser support)
 //       if (selectedLanguage === "filipino") utterance.lang = "fil-PH";
 //       else if (selectedLanguage === "cebuano") utterance.lang = "fil-PH"; // Cebuano often maps to PH voices
@@ -1765,7 +1765,7 @@
 
 //   return (
 //     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative">
-      
+
 //       {/* 1. BLUR OVERLAY */}
 //       <div className="fixed inset-0 z-[100] pointer-events-none transition-all duration-500"
 //         style={{
@@ -1866,7 +1866,7 @@
 //                     </div>
 //                   </div>
 //                 )}
-                
+
 //                 {/* Step 2 & 3 similarly structured with id checks... */}
 //               </div>
 
