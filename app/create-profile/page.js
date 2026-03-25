@@ -1935,6 +1935,8 @@ export default function CreateProfilePage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [guideIndex, setGuideIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [spotlightReady, setSpotlightReady] = useState(false);
   const [errors, setErrors] = useState({}); // Error state
   const [spotlight, setSpotlight] = useState({ top: 0, left: 0, width: 0, height: 0 });
   const [formData, setFormData] = useState({
@@ -1966,7 +1968,7 @@ export default function CreateProfilePage() {
   }, []);
 
   const updateSpotlight = useCallback(() => {
-    if (isFinished) return;
+    if (isFinished || !mounted) return;
     const el = document.getElementById(`container-${activeField.id}`);
     if (el) {
       const rect = el.getBoundingClientRect();
@@ -1978,24 +1980,37 @@ export default function CreateProfilePage() {
         width: rect.width + (paddingX * 2),
         height: rect.height + (paddingY * 2)
       });
+      setSpotlightReady(true);
     }
-  }, [activeField, isFinished]);
+  }, [activeField, isFinished, mounted]);
 
   useEffect(() => {
-    const timeout = setTimeout(updateSpotlight, 250);
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    // Initial spotlight update with multiple attempts
+    updateSpotlight();
+    const t1 = setTimeout(updateSpotlight, 100);
+    const t2 = setTimeout(updateSpotlight, 500);
+
     window.addEventListener('scroll', updateSpotlight, { passive: true });
     window.addEventListener('resize', updateSpotlight);
     if (!isFinished) speak(activeField.question);
+
     return () => {
-      clearTimeout(timeout);
+      clearTimeout(t1);
+      clearTimeout(t2);
       window.removeEventListener('scroll', updateSpotlight);
       window.removeEventListener('resize', updateSpotlight);
     };
-  }, [guideIndex, activeField, speak, isFinished, updateSpotlight]);
+  }, [guideIndex, activeField, speak, isFinished, updateSpotlight, mounted]);
 
   const handleNextGuide = useCallback(() => {
     const value = formData[activeField.id];
-    
+
     // Error Handling
     if (!activeField.optional && !value) {
       const errorMsg = `${activeField.id.replace('_', ' ')} is required`;
@@ -2033,20 +2048,20 @@ export default function CreateProfilePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 relative pb-20 overflow-x-hidden">
-      
-      {!isFinished && (
-        <>
+
+      {!isFinished && mounted && (
+        <div className={`transition-opacity duration-300 ${spotlightReady ? 'opacity-100' : 'opacity-0'}`}>
           <div className="fixed inset-0 z-[100] pointer-events-none bg-black/45 backdrop-blur-[0.5px] transition-all duration-100"
-            style={{ 
+            style={{
               clipPath: `path('M 0 0 h ${window.innerWidth} v ${window.innerHeight} h -${window.innerWidth} Z M ${spotlight.left} ${spotlight.top - window.scrollY} a 12 12 0 0 0 -12 12 v ${spotlight.height - 24} a 12 12 0 0 0 12 12 h ${spotlight.width - 24} a 12 12 0 0 0 12 -12 v -${spotlight.height - 24} a 12 12 0 0 0 -12 -12 z')`,
               fillRule: 'evenodd'
             }}
           />
 
           <div className="fixed z-[120] transition-all duration-100 px-6 py-4 bg-white shadow-2xl rounded-2xl flex flex-col gap-3 min-w-[340px] border border-gray-100"
-            style={{ 
-              top: (spotlight.top - window.scrollY) - 140, 
-              left: Math.max(20, spotlight.left) 
+            style={{
+              top: (spotlight.top - window.scrollY) - 140,
+              left: Math.max(20, spotlight.left)
             }}>
             <p className="text-[#1A1C1E] text-base font-bold leading-tight">{activeField.question}</p>
             <div className="flex items-center justify-between mt-1">
@@ -2063,13 +2078,13 @@ export default function CreateProfilePage() {
             </div>
             <div className="absolute -bottom-2 left-8 w-4 h-4 bg-white rotate-45 border-r border-b border-gray-100" />
           </div>
-        </>
+        </div>
       )}
 
       <div className="relative z-10 flex flex-col items-center p-4 pt-16">
         <Card className="w-full max-w-5xl shadow-2xl border-0 bg-white rounded-3xl overflow-hidden">
           <CardHeader className="text-center pb-8 pt-12 px-8 bg-slate-50/50 border-b">
-             <div className="mb-4 flex justify-center">
+            <div className="mb-4 flex justify-center">
               <div className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg ${primaryGradient}`}>
                 <User className="w-8 h-8 text-white" />
               </div>
@@ -2097,14 +2112,14 @@ export default function CreateProfilePage() {
                 const hasError = errors[field.id];
 
                 return (
-                  <div key={field.id} id={`container-${field.id}`} 
+                  <div key={field.id} id={`container-${field.id}`}
                     className={`flex flex-col gap-2 transition-all duration-300 relative 
                     ${isFinished ? 'opacity-100 z-10' : isActive ? 'z-[110] opacity-100 scale-[1.02]' : 'opacity-10 pointer-events-none'}`}>
-                    
+
                     <Label className={`font-bold text-[11px] uppercase tracking-widest px-1 transition-colors ${hasError ? 'text-red-500' : 'text-gray-400'}`}>
                       {field.id.replace('_', ' ')} {field.optional ? "(optional)" : "*"}
                     </Label>
-                    
+
                     {["gender", "marital_status", "municipality", "barangay"].includes(field.id) ? (
                       <Select onValueChange={(v) => { setFormData({ ...formData, [field.id]: v }); setErrors({}); }} value={formData[field.id]}>
                         <SelectTrigger className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${hasError ? 'border-red-500 ring-1 ring-red-100' : 'focus:border-blue-600'}`}>
