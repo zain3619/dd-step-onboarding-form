@@ -14,7 +14,7 @@ const OrganizationInfo = () => {
   };
 
   return (
-    <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-50">
+    <section className="py-16 bg-gradient-to-br from-blue-100 to-indigo-200">
       <div className="container mx-auto sm:px-8 px-3 max-w-7xl">
         {/* Organization Section */}
         <div className="mb-16">
@@ -69,7 +69,7 @@ const OrganizationInfo = () => {
 
         {/* Registration Section */}
         <div>
-          <Card className="shadow-xl border-0 bg-[#3056D3] dark:bg-[#3056D3] text-white">
+          <Card className="shadow-xl border-0 bg-[#032287] dark:bg-[#0e206e] text-white">
             <CardContent className="p-8 md:p-12 text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
                 {t('registerTitle')}

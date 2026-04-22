@@ -153,7 +153,7 @@ const ClientTransactionStats = () => {
               return (
                 <div key={index} className="group relative bg-white dark:bg-gray-700 rounded-xl p-6 md:p-8 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-200 dark:border-gray-600">
                   <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#3056D3] to-[#4F46E5] rounded-full shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#052077] to-[#3d36c6] rounded-full shadow-lg group-hover:scale-110 transition-transform duration-300">
                       <IconComponent className="w-8 h-8 text-white" />
                     </div>
                   </div>

@@ -826,1368 +826,41 @@
 //   );
 // }
 
-// "use client";
-
-// import { useState, useEffect, useCallback } from "react";
-// import { useSession } from "next-auth/react";
-// import { useRouter } from "next/navigation";
-// import { useUserStore } from "@/lib/store";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import {
-//   Card,
-//   CardContent,
-//   CardHeader,
-//   CardTitle,
-//   CardDescription,
-// } from "@/components/ui/card";
-// import {
-//   ChevronLeft,
-//   Loader2,
-//   User,
-//   Calendar,
-//   Briefcase,
-//   CheckCircle2,
-//   MapPin,
-//   Sparkles,
-//   ArrowRight,
-//   Volume2,
-//   VolumeX,
-// } from "lucide-react";
-// import { toast } from "sonner";
-// import {
-//   GetAllMunicipalities,
-//   BarangayMunicipalityofBanaybanay,
-//   BarangayMunicipalityofLupon,
-//   BarangayMunicipalityofSanIsidro,
-//   BarangayMunicipalityofGovernorGeneroso,
-//   BarangayCityofMati,
-// } from "@/lib/constants/municipalities";
-// import { SearchableSelect } from "@/components/ui/searchable-select";
-
-// const FIELDS = [
-//   {
-//     id: "first_name",
-//     label: "What is your first name?",
-//     type: "text",
-//     placeholder: "e.g Juan",
-//     icon: User,
-//   },
-//   {
-//     id: "middle_name",
-//     label: "Do you have a middle name?",
-//     type: "text",
-//     placeholder: "Optional",
-//     optional: true,
-//     icon: User,
-//   },
-//   {
-//     id: "last_name",
-//     label: "And your last name?",
-//     type: "text",
-//     placeholder: "Dela Cruz",
-//     icon: User,
-//   },
-//   {
-//     id: "suffix",
-//     label: "Any suffix?",
-//     type: "text",
-//     placeholder: "Jr, Sr (Optional)",
-//     optional: true,
-//     icon: User,
-//   },
-//   {
-//     id: "date_of_birth",
-//     label: "When were you born?",
-//     type: "date",
-//     icon: Calendar,
-//   },
-//   {
-//     id: "gender",
-//     label: "Select your gender",
-//     type: "options",
-//     options: ["Male", "Female"],
-//     icon: User,
-//   },
-//   {
-//     id: "marital_status",
-//     label: "What is your marital status?",
-//     type: "options",
-//     options: ["Single", "Married", "Widowed"],
-//     icon: User,
-//   },
-//   {
-//     id: "religion",
-//     label: "What is your religion?",
-//     type: "text",
-//     placeholder: "Islam,Christianity,Hinduism",
-//     icon: Sparkles,
-//   },
-//   {
-//     id: "occupation",
-//     label: "What is your occupation?",
-//     type: "text",
-//     placeholder: "Teacher",
-//     icon: Briefcase,
-//   },
-//   {
-//     id: "municipality",
-//     label: "In which municipality do you live?",
-//     type: "municipality",
-//     icon: MapPin,
-//   },
-//   {
-//     id: "barangay",
-//     label: "And which barangay?",
-//     type: "barangay",
-//     icon: MapPin,
-//   },
-//   {
-//     id: "precinct_number",
-//     label: "What is your precinct number?",
-//     type: "text",
-//     placeholder: "Optional",
-//     optional: true,
-//     icon: MapPin,
-//   },
-//   {
-//     id: "designation",
-//     label: "What is your designation?",
-//     type: "text",
-//     placeholder: "Optional",
-//     optional: true,
-//     icon: Briefcase,
-//   },
-//   {
-//     id: "address",
-//     label: "Please provide your complete street address",
-//     type: "text",
-//     placeholder: "Street, House No.",
-//     icon: MapPin,
-//   },
-// ];
-
-// export default function CreateProfilePage() {
-//   const { data: session } = useSession();
-//   const router = useRouter();
-//   const [currentIdx, setCurrentIdx] = useState(0);
-//   const [loading, setLoading] = useState(false);
-//   const [activeInput, setActiveInput] = useState(null);
-//   const [availableBarangays, setAvailableBarangays] = useState([]);
-//   const [isMuted, setIsMuted] = useState(false);
-
-//   const [formData, setFormData] = useState({
-//     first_name: "",
-//     middle_name: "",
-//     last_name: "",
-//     suffix: "",
-//     date_of_birth: "",
-//     gender: "",
-//     marital_status: "",
-//     occupation: "",
-//     religion: "",
-//     municipality: "",
-//     barangay: "",
-//     precinct_number: "",
-//     designation: "",
-//     address: "",
-//   });
-
-//   const currentField = FIELDS[currentIdx];
-//   const progress = ((currentIdx + 1) / FIELDS.length) * 100;
-
-//   // --- Voice Logic ---
-//   const speak = useCallback(
-//     (text) => {
-//       if (isMuted) return;
-//       window.speechSynthesis.cancel();
-//       const utterance = new SpeechSynthesisUtterance(text);
-//       utterance.rate = 0.9;
-//       utterance.pitch = 1;
-//       window.speechSynthesis.speak(utterance);
-//     },
-//     [isMuted]
-//   );
-
-//   useEffect(() => {
-//     const timer = setTimeout(() => speak(currentField.label), 600);
-//     return () => {
-//       clearTimeout(timer);
-//       window.speechSynthesis.cancel();
-//     };
-//   }, [currentIdx, currentField.label, speak]);
-
-//   const handleInputChange = (field, value) => {
-//     setFormData((prev) => ({ ...prev, [field]: value }));
-//     if (field === "municipality") {
-//       const getBgnays = (name) => {
-//         if (name === "Municipality of Banaybanay")
-//           return BarangayMunicipalityofBanaybanay;
-//         if (name === "Municipality of Lupon")
-//           return BarangayMunicipalityofLupon;
-//         if (name === "Municipality of San Isidro")
-//           return BarangayMunicipalityofSanIsidro;
-//         if (name === "Municipality of Governor Generoso")
-//           return BarangayMunicipalityofGovernorGeneroso;
-//         if (name === "City of Mati") return BarangayCityofMati;
-//         return [];
-//       };
-//       setAvailableBarangays(getBgnays(value));
-//       setFormData((prev) => ({ ...prev, barangay: "" }));
-//     }
-//   };
-
-//   const next = () => {
-//     if (!currentField.optional && !formData[currentField.id]) {
-//       toast.error(`${currentField.label} is required`);
-//       return;
-//     }
-//     if (currentIdx < FIELDS.length - 1) {
-//       setCurrentIdx(currentIdx + 1);
-//     } else {
-//       handleSubmit();
-//     }
-//   };
-
-//   const back = () => currentIdx > 0 && setCurrentIdx(currentIdx - 1);
-
-//   const handleSubmit = async () => {
-//     setLoading(true);
-//     try {
-//       const response = await fetch("/api/create-profile", {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({ ...formData, user_email: session?.user?.email }),
-//       });
-//       const result = await response.json();
-//       if (!result.success) throw new Error(result.message);
-//       toast.success("Profile created successfully!");
-//       router.push("/dashboard");
-//     } catch (error) {
-//       toast.error(error.message || "Failed to create profile");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-//       {/* Voice Toggle */}
-//       <button
-//         onClick={() => setIsMuted(!isMuted)}
-//         className="fixed top-6 right-6 p-3 rounded-2xl bg-white shadow-xl border border-slate-100 text-slate-400 hover:text-primary transition-all z-50 active:scale-90"
-//       >
-//         {isMuted ? (
-//           <VolumeX size={20} />
-//         ) : (
-//           <Volume2 size={20} className="text-primary animate-pulse" />
-//         )}
-//       </button>
-
-//       <div className="fixed top-0 left-0 w-full h-1.5 bg-white/50 z-50">
-//         <div
-//           className="h-full bg-primary transition-all duration-500 shadow-sm"
-//           style={{ width: `${progress}%` }}
-//         />
-//       </div>
-
-//       <Card className="w-full max-w-lg shadow-2xl border-0 bg-white/95 backdrop-blur-sm overflow-hidden rounded-[2.5rem] relative flex flex-col">
-//         <CardHeader className="text-left pb-4 pt-8 px-8 bg-gradient-to-b from-primary/5 to-transparent">
-//           <div className="flex items-center justify-between">
-//             <div className="flex items-center gap-3 mb-2">
-//               <div className="p-2 rounded-xl bg-primary text-white shadow-lg shadow-blue-200">
-//                 <currentField.icon size={20} />
-//               </div>
-//               <span className="text-xs font-bold text-primary uppercase tracking-widest">
-//                 Step {currentIdx + 1} of {FIELDS.length}
-//               </span>
-//             </div>
-//             {!isMuted && (
-//               <div className="flex gap-1 items-end h-4">
-//                 {[...Array(3)].map((_, i) => (
-//                   <div
-//                     key={i}
-//                     className="w-1 bg-primary/40 rounded-full animate-bounce"
-//                     style={{
-//                       height: `${40 + i * 30}%`,
-//                       animationDelay: `${i * 150}ms`,
-//                     }}
-//                   />
-//                 ))}
-//               </div>
-//             )}
-//           </div>
-//           <CardTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-//             Complete Profile
-//           </CardTitle>
-//         </CardHeader>
-
-//         <CardContent className="p-8 pt-4">
-//           <div
-//             key={currentIdx}
-//             className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300"
-//           >
-//             <h2 className="text-xl md:text-2xl font-bold text-slate-700 leading-tight">
-//               {currentField.label}
-//             </h2>
-//             <div className="min-h-[100px] flex flex-col justify-center">
-//               {(currentField.type === "text" ||
-//                 currentField.type === "date") && (
-//                 <div className="relative group">
-//                   <Input
-//                     autoFocus
-//                     type={currentField.type}
-//                     value={formData[currentField.id]}
-//                     placeholder={currentField.placeholder}
-//                     onFocus={() => setActiveInput(currentField.id)}
-//                     onBlur={() => setActiveInput(null)}
-//                     onChange={(e) =>
-//                       handleInputChange(currentField.id, e.target.value)
-//                     }
-//                     onKeyDown={(e) => e.key === "Enter" && next()}
-//                     className="h-16 text-xl md:text-2xl border-[1.5px] border-slate-200 rounded-2xl 
-//                  bg-white/70 backdrop-blur-md px-6 font-bold text-slate-700
-//                  placeholder:text-slate-300 placeholder:font-medium
-//                  shadow-[0_2px_4px_rgba(0,0,0,0.02),inset_0_2px_4px_rgba(0,0,0,0.01)]
-//                  focus-visible:ring-0 focus-visible:border-primary focus-visible:bg-white
-//                  focus-visible:shadow-[0_10px_25px_-5px_rgba(59,130,246,0.12)]
-//                  transition-all duration-300 ease-out"
-//                   />
-//                   {activeInput === currentField.id &&
-//                     !formData[currentField.id] && (
-//                       <div className="absolute right-4 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-2 opacity-50">
-//                         <span className="text-[10px] font-bold uppercase">
-//                           Enter
-//                         </span>
-//                         <kbd className="bg-white border px-1.5 py-0.5 rounded text-xs shadow-sm">
-//                           ↵
-//                         </kbd>
-//                       </div>
-//                     )}
-//                 </div>
-//               )}
-
-//               {currentField.type === "options" && (
-//                 <div className="flex flex-wrap gap-3">
-//                   {currentField.options.map((opt) => (
-//                     <button
-//                       key={opt}
-//                       onClick={() => {
-//                         handleInputChange(currentField.id, opt);
-//                         setTimeout(next, 400);
-//                       }}
-//                       className={`px-6 py-3 rounded-xl border-2 font-bold transition-all ${
-//                         formData[currentField.id] === opt
-//                           ? "border-primary bg-primary text-white shadow-lg shadow-blue-200"
-//                           : "border-slate-100 bg-white text-slate-500 hover:border-primary/30"
-//                       }`}
-//                     >
-//                       {opt}
-//                     </button>
-//                   ))}
-//                 </div>
-//               )}
-
-//               {(currentField.type === "municipality" ||
-//                 currentField.type === "barangay") && (
-//                 <div className="w-full animate-in fade-in zoom-in-95 duration-500">
-//                   <div className="relative bg-white/80 border-2 border-slate-100 rounded-2xl p-2 shadow-sm focus-within:border-primary transition-all">
-//                     <SearchableSelect
-//                       value={
-//                         currentField.type === "municipality"
-//                           ? formData.municipality
-//                           : formData.barangay
-//                       }
-//                       options={
-//                         currentField.type === "municipality"
-//                           ? GetAllMunicipalities.map((m) => ({
-//                               value: m.name,
-//                               label: m.name,
-//                             }))
-//                           : availableBarangays.map((b) => ({
-//                               value: b.name,
-//                               label: b.name,
-//                             }))
-//                       }
-//                       onValueChange={(v) => {
-//                         handleInputChange(currentField.type, v);
-//                         if (v) setTimeout(next, 800);
-//                       }}
-//                       placeholder={`Search ${currentField.type}...`}
-//                     />
-//                   </div>
-//                   <div className="h-40 pointer-events-none"></div>{" "}
-//                   {/* Space for dropdown */}
-//                 </div>
-//               )}
-//             </div>
-//           </div>
-
-//           <div className="mt-10 flex items-center justify-between">
-//             <button
-//               onClick={back}
-//               className={`text-sm font-bold text-slate-400 hover:text-primary transition-colors ${
-//                 currentIdx === 0 ? "invisible" : "visible"
-//               }`}
-//             >
-//               <div className="flex items-center gap-1">
-//                 <ChevronLeft size={16} /> Back
-//               </div>
-//             </button>
-//             <Button
-//               onClick={next}
-//               disabled={loading}
-//               className="h-14 px-8 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold shadow-lg transition-all active:scale-95"
-//             >
-//               {loading ? (
-//                 <Loader2 className="animate-spin" />
-//               ) : currentIdx === FIELDS.length - 1 ? (
-//                 "Finish Setup"
-//               ) : (
-//                 "Continue"
-//               )}
-//               {!loading && <ArrowRight size={18} className="ml-2" />}
-//             </Button>
-//           </div>
-//         </CardContent>
-//       </Card>
-//     </div>
-//   );
-// }
-
-// "use client";
-
-// import { useState, useEffect, useCallback, useMemo } from "react";
-// import { useSession } from "next-auth/react";
-// import { useRouter } from "next/navigation";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import {
-//   Card,
-//   CardContent,
-//   CardHeader,
-//   CardTitle,
-// } from "@/components/ui/card";
-// import {
-//   ChevronLeft,
-//   Loader2,
-//   User,
-//   Calendar,
-//   Briefcase,
-//   MapPin,
-//   Sparkles,
-//   ArrowRight,
-//   Volume2,
-//   VolumeX,
-//   Languages,
-// } from "lucide-react";
-// import { toast } from "sonner";
-// import {
-//   GetAllMunicipalities,
-//   BarangayMunicipalityofBanaybanay,
-//   BarangayMunicipalityofLupon,
-//   BarangayMunicipalityofSanIsidro,
-//   BarangayMunicipalityofGovernorGeneroso,
-//   BarangayCityofMati,
-// } from "@/lib/constants/municipalities";
-// import { SearchableSelect } from "@/components/ui/searchable-select";
-
-// // --- Translations Dictionary ---
-// const TRANSLATIONS = {
-//   english: {
-//     welcome: "Complete Profile",
-//     next: "Continue",
-//     finish: "Finish Setup",
-//     back: "Back",
-//     step: "Step",
-//     required_error: "is required",
-//     fields: {
-//       language: "Select your preferred language",
-//       first_name: "What is your first name?",
-//       middle_name: "Do you have a middle name?",
-//       last_name: "And your last name?",
-//       suffix: "Any suffix?",
-//       date_of_birth: "When were you born?",
-//       gender: "Select your gender",
-//       marital_status: "What is your marital status?",
-//       religion: "What is your religion?",
-//       occupation: "What is your occupation?",
-//       municipality: "In which municipality do you live?",
-//       barangay: "And which barangay?",
-//       precinct_number: "What is your precinct number?",
-//       designation: "What is your designation?",
-//       address: "Please provide your complete street address",
-//     }
-//   },
-//   filipino: {
-//     welcome: "Kumpletuhin ang Profile",
-//     next: "Ipagpatuloy",
-//     finish: "Tapusin ang Setup",
-//     back: "Bumalik",
-//     step: "Hakbang",
-//     required_error: "ay kailangan",
-//     fields: {
-//       language: "Pumili ng iyong wika",
-//       first_name: "Ano ang iyong pangalan?",
-//       middle_name: "Mayroon ka bang gitnang pangalan?",
-//       last_name: "At ang iyong apelyido?",
-//       suffix: "Anumang extension ng pangalan?",
-//       date_of_birth: "Kailan ka ipinanganak?",
-//       gender: "Kasarian",
-//       marital_status: "Katayuang sibil",
-//       religion: "Ano ang iyong relihiyon?",
-//       occupation: "Ano ang iyong trabaho?",
-//       municipality: "Saang munisipalidad ka nakatira?",
-//       barangay: "At saang barangay?",
-//       precinct_number: "Ano ang iyong precinct number?",
-//       designation: "Ano ang iyong katungkulan?",
-//       address: "Ibigay ang iyong kumpletong tirahan",
-//     }
-//   },
-//   cebuano: {
-//     welcome: "Kompletoha ang Profile",
-//     next: "Padayon",
-//     finish: "Humanon ang Setup",
-//     back: "Balik",
-//     step: "Lakang",
-//     required_error: "kinahanglanon",
-//     fields: {
-//       language: "Pilia ang imong gusto nga pinulongan",
-//       first_name: "Unsa ang imong ngalan?",
-//       middle_name: "Naa ba kay tunga-tunga nga ngalan?",
-//       last_name: "Ug ang imong apelyido?",
-//       suffix: "Naa ba kay suffix?",
-//       date_of_birth: "Kanus-a ka natawo?",
-//       gender: "Unsa ang imong kasarian?",
-//       marital_status: "Unsa ang imong marital status?",
-//       religion: "Unsa ang imong relihiyon?",
-//       occupation: "Unsa ang imong trabaho?",
-//       municipality: "Hain nga munisipyo ka nagpuyo?",
-//       barangay: "Ug hain nga barangay?",
-//       precinct_number: "Unsa ang imong precinct number?",
-//       designation: "Unsa ang imong designation?",
-//       address: "Palihug ihatag ang imong kompleto nga adres",
-//     }
-//   }
-// };
-
-// const FIELDS = [
-//   { id: "language", type: "language", icon: Languages }, // New Language Step
-//   { id: "first_name", type: "text", placeholder: "e.g Juan", icon: User },
-//   { id: "middle_name", type: "text", placeholder: "Optional", optional: true, icon: User },
-//   { id: "last_name", type: "text", placeholder: "Dela Cruz", icon: User },
-//   { id: "suffix", type: "text", placeholder: "Jr, Sr (Optional)", optional: true, icon: User },
-//   { id: "date_of_birth", type: "date", icon: Calendar },
-//   { id: "gender", type: "options", options: ["Male", "Female"], icon: User },
-//   { id: "marital_status", type: "options", options: ["Single", "Married", "Widowed"], icon: User },
-//   { id: "religion", type: "text", placeholder: "Islam, Christianity", icon: Sparkles },
-//   { id: "occupation", type: "text", placeholder: "Teacher", icon: Briefcase },
-//   { id: "municipality", type: "municipality", icon: MapPin },
-//   { id: "barangay", type: "barangay", icon: MapPin },
-//   { id: "precinct_number", type: "text", placeholder: "Optional", optional: true, icon: MapPin },
-//   { id: "designation", type: "text", placeholder: "Optional", optional: true, icon: Briefcase },
-//   { id: "address", type: "text", placeholder: "Street, House No.", icon: MapPin },
-// ];
-
-// export default function CreateProfilePage() {
-//   const { data: session } = useSession();
-//   const router = useRouter();
-//   const [currentIdx, setCurrentIdx] = useState(0);
-//   const [loading, setLoading] = useState(false);
-//   const [activeInput, setActiveInput] = useState(null);
-//   const [availableBarangays, setAvailableBarangays] = useState([]);
-//   const [isMuted, setIsMuted] = useState(false);
-//   const [selectedLanguage, setSelectedLanguage] = useState("english");
-
-//   const [formData, setFormData] = useState({
-//     first_name: "",
-//     middle_name: "",
-//     last_name: "",
-//     suffix: "",
-//     date_of_birth: "",
-//     gender: "",
-//     marital_status: "",
-//     occupation: "",
-//     religion: "",
-//     municipality: "",
-//     barangay: "",
-//     precinct_number: "",
-//     designation: "",
-//     address: "",
-//   });
-
-//   const currentField = FIELDS[currentIdx];
-//   const t = TRANSLATIONS[selectedLanguage];
-//   const progress = ((currentIdx + 1) / FIELDS.length) * 100;
-
-//   // --- Voice Logic ---
-//   const speak = useCallback(
-//     (text) => {
-//       if (isMuted) return;
-//       window.speechSynthesis.cancel();
-//       const utterance = new SpeechSynthesisUtterance(text);
-
-//       // Setting language for voice (Best effort based on browser support)
-//       if (selectedLanguage === "filipino") utterance.lang = "fil-PH";
-//       else if (selectedLanguage === "cebuano") utterance.lang = "fil-PH"; // Cebuano often maps to PH voices
-//       else utterance.lang = "en-US";
-
-//       utterance.rate = 0.9;
-//       window.speechSynthesis.speak(utterance);
-//     },
-//     [isMuted, selectedLanguage]
-//   );
-
-//   useEffect(() => {
-//     const label = t.fields[currentField.id];
-//     const timer = setTimeout(() => speak(label), 600);
-//     return () => {
-//       clearTimeout(timer);
-//       window.speechSynthesis.cancel();
-//     };
-//   }, [currentIdx, selectedLanguage, speak, t.fields]);
-
-//   const handleInputChange = (field, value) => {
-//     setFormData((prev) => ({ ...prev, [field]: value }));
-//     if (field === "municipality") {
-//       const getBgnays = (name) => {
-//         if (name === "Municipality of Banaybanay") return BarangayMunicipalityofBanaybanay;
-//         if (name === "Municipality of Lupon") return BarangayMunicipalityofLupon;
-//         if (name === "Municipality of San Isidro") return BarangayMunicipalityofSanIsidro;
-//         if (name === "Municipality of Governor Generoso") return BarangayMunicipalityofGovernorGeneroso;
-//         if (name === "City of Mati") return BarangayCityofMati;
-//         return [];
-//       };
-//       setAvailableBarangays(getBgnays(value));
-//       setFormData((prev) => ({ ...prev, barangay: "" }));
-//     }
-//   };
-
-//   const next = () => {
-//     // Validation: skip if language step (since it has its own selection logic)
-//     if (currentField.id !== "language") {
-//         if (!currentField.optional && !formData[currentField.id]) {
-//           toast.error(`${t.fields[currentField.id]} ${t.required_error}`);
-//           return;
-//         }
-//     } else {
-//         if (!selectedLanguage) return; // Language must be selected
-//     }
-
-//     if (currentIdx < FIELDS.length - 1) {
-//       setCurrentIdx(currentIdx + 1);
-//     } else {
-//       handleSubmit();
-//     }
-//   };
-
-//   const back = () => currentIdx > 0 && setCurrentIdx(currentIdx - 1);
-
-//   const handleSubmit = async () => {
-//     setLoading(true);
-//     try {
-//       const response = await fetch("/api/create-profile", {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({ ...formData, language: selectedLanguage, user_email: session?.user?.email }),
-//       });
-//       const result = await response.json();
-//       if (!result.success) throw new Error(result.message);
-//       toast.success("Profile created successfully!");
-//       router.push("/dashboard");
-//     } catch (error) {
-//       toast.error(error.message || "Failed to create profile");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-//       {/* Voice Toggle */}
-//       <button
-//         onClick={() => setIsMuted(!isMuted)}
-//         className="fixed top-6 right-6 p-3 rounded-2xl bg-white shadow-xl border border-slate-100 text-slate-400 hover:text-primary transition-all z-50 active:scale-90"
-//       >
-//         {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} className="text-primary animate-pulse" />}
-//       </button>
-
-//       <div className="fixed top-0 left-0 w-full h-1.5 bg-white/50 z-50">
-//         <div
-//           className="h-full bg-primary transition-all duration-500 shadow-sm"
-//           style={{ width: `${progress}%` }}
-//         />
-//       </div>
-
-//       <Card className="w-full max-w-lg shadow-2xl border-0 bg-white/95 backdrop-blur-sm overflow-visible rounded-[2.5rem] relative flex flex-col">
-//         <CardHeader className="text-left pb-4 pt-8 px-8 bg-gradient-to-b from-primary/5 to-transparent rounded-t-[2.5rem]">
-//           <div className="flex items-center justify-between">
-//             <div className="flex items-center gap-3 mb-2">
-//               <div className="p-2 rounded-xl bg-primary text-white shadow-lg shadow-blue-200">
-//                 <currentField.icon size={20} />
-//               </div>
-//               <span className="text-xs font-bold text-primary uppercase tracking-widest">
-//                 {t.step} {currentIdx + 1} of {FIELDS.length}
-//               </span>
-//             </div>
-//           </div>
-//           <CardTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-//             {t.welcome}
-//           </CardTitle>
-//         </CardHeader>
-
-//         <CardContent className="p-8 pt-4">
-//           <div key={currentIdx} className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-//             <h2 className="text-xl md:text-2xl font-bold text-slate-700 leading-tight">
-//               {t.fields[currentField.id]}
-//             </h2>
-
-//             <div className="min-h-[100px] flex flex-col justify-center">
-//               {/* Language Selection Logic */}
-//               {currentField.type === "language" && (
-//                 <div className="flex flex-col gap-3">
-//                   {["english", "filipino", "cebuano"].map((lang) => (
-//                     <button
-//                       key={lang}
-//                       onClick={() => {
-//                         setSelectedLanguage(lang);
-//                         setTimeout(next, 400);
-//                       }}
-//                       className={`px-6 py-4 rounded-2xl border-2 font-bold transition-all text-left flex justify-between items-center ${
-//                         selectedLanguage === lang
-//                           ? "border-primary bg-primary/5 text-primary shadow-md"
-//                           : "border-slate-100 bg-white text-slate-500 hover:border-primary/30"
-//                       }`}
-//                     >
-//                       <span className="capitalize">{lang}</span>
-//                       {selectedLanguage === lang && <ArrowRight size={18} />}
-//                     </button>
-//                   ))}
-//                 </div>
-//               )}
-
-//               {/* Text & Date Inputs */}
-//               {(currentField.type === "text" || currentField.type === "date") && (
-//                 <div className="relative group">
-//                   <Input
-//                     autoFocus
-//                     type={currentField.type}
-//                     value={formData[currentField.id]}
-//                     placeholder={currentField.placeholder}
-//                     onFocus={() => setActiveInput(currentField.id)}
-//                     onBlur={() => setActiveInput(null)}
-//                     onChange={(e) => handleInputChange(currentField.id, e.target.value)}
-//                     onKeyDown={(e) => e.key === "Enter" && next()}
-//                     className="h-16 text-xl md:text-2xl border-[1.5px] border-slate-200 rounded-2xl 
-//                  bg-white/70 backdrop-blur-md px-6 font-bold text-slate-700
-//                  placeholder:text-slate-300 placeholder:font-medium focus-visible:ring-0 focus-visible:border-primary"
-//                   />
-//                 </div>
-//               )}
-
-//               {/* Options (Gender, Marital Status) */}
-//               {currentField.type === "options" && (
-//                 <div className="flex flex-wrap gap-3">
-//                   {currentField.options.map((opt) => (
-//                     <button
-//                       key={opt}
-//                       onClick={() => {
-//                         handleInputChange(currentField.id, opt);
-//                         setTimeout(next, 400);
-//                       }}
-//                       className={`px-6 py-3 rounded-xl border-2 font-bold transition-all ${
-//                         formData[currentField.id] === opt
-//                           ? "border-primary bg-primary text-white shadow-lg shadow-blue-200"
-//                           : "border-slate-100 bg-white text-slate-500 hover:border-primary/30"
-//                       }`}
-//                     >
-//                       {opt}
-//                     </button>
-//                   ))}
-//                 </div>
-//               )}
-
-//               {/* Municipality & Barangay Select */}
-//               {(currentField.type === "municipality" || currentField.type === "barangay") && (
-//                 <div className="w-full animate-in fade-in zoom-in-95 duration-500">
-//                   <div className="relative bg-white/80 border-2 border-slate-100 rounded-2xl p-2 shadow-sm focus-within:border-primary transition-all">
-//                     <SearchableSelect
-//                       value={currentField.type === "municipality" ? formData.municipality : formData.barangay}
-//                       options={
-//                         currentField.type === "municipality"
-//                           ? GetAllMunicipalities.map((m) => ({ value: m.name, label: m.name }))
-//                           : availableBarangays.map((b) => ({ value: b.name, label: b.name }))
-//                       }
-//                       onValueChange={(v) => {
-//                         handleInputChange(currentField.type, v);
-//                         if (v) setTimeout(next, 800);
-//                       }}
-//                       placeholder={`Search ${currentField.type}...`}
-//                     />
-//                   </div>
-//                 </div>
-//               )}
-//             </div>
-//           </div>
-
-//           <div className="mt-10 flex items-center justify-between">
-//             <button
-//               onClick={back}
-//               className={`text-sm font-bold text-slate-400 hover:text-primary transition-colors ${
-//                 currentIdx === 0 ? "invisible" : "visible"
-//               }`}
-//             >
-//               <div className="flex items-center gap-1">
-//                 <ChevronLeft size={16} /> {t.back}
-//               </div>
-//             </button>
-//             <Button
-//               onClick={next}
-//               disabled={loading}
-//               className="h-14 px-8 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold shadow-lg transition-all active:scale-95"
-//             >
-//               {loading ? (
-//                 <Loader2 className="animate-spin" />
-//               ) : currentIdx === FIELDS.length - 1 ? (
-//                 t.finish
-//               ) : (
-//                 t.next
-//               )}
-//               {!loading && <ArrowRight size={18} className="ml-2" />}
-//             </Button>
-//           </div>
-//         </CardContent>
-//       </Card>
-//     </div>
-//   );
-// }
-
-
-// "use client";
-
-// import { useState, useEffect, useCallback } from "react";
-// import { useSession } from "next-auth/react";
-// import { useRouter } from "next/navigation";
-// import { useUserStore } from "@/lib/store";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-// import { User, Calendar, Briefcase, CheckCircle2, AlertCircle, Info, Phone, MapPin, Home, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
-// import { Progress } from "@/components/ui/progress";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-// import { Label } from "@/components/ui/label";
-// import { toast } from "sonner";
-// import {
-//   GetAllMunicipalities,
-//   BarangayMunicipalityofBanaybanay,
-//   BarangayMunicipalityofLupon,
-//   BarangayMunicipalityofSanIsidro,
-//   BarangayMunicipalityofGovernorGeneroso,
-//   BarangayCityofMati,
-// } from "@/lib/constants/municipalities";
-// import { SearchableSelect } from "@/components/ui/searchable-select";
-
-// // Fields sequence for the AI guide
-// const ONBOARDING_SEQUENCE = [
-//   { id: "first_name", question: "Please enter your first name", step: 1 },
-//   { id: "middle_name", question: "What is your middle name? (Optional)", step: 1 },
-//   { id: "last_name", question: "Enter your last name", step: 1 },
-//   { id: "suffix", question: "Any suffix like Jr. or Sr.?", step: 1 },
-//   { id: "date_of_birth", question: "When is your birthday?", step: 1 },
-//   { id: "gender", question: "Select your gender", step: 1 },
-//   { id: "marital_status", question: "What's your marital status?", step: 1 },
-//   { id: "religion", question: "What is your religion?", step: 2 },
-//   { id: "occupation", question: "What is your occupation?", step: 2 },
-//   { id: "phone_number", question: "What is your phone number?", step: 2 },
-//   { id: "municipality", question: "Select your municipality", step: 3 },
-//   { id: "barangay", question: "Select your barangay", step: 3 },
-//   { id: "address", question: "Enter your complete home address", step: 3 },
-// ];
-
-// const STEPS_CONFIG = [
-//   { id: 1, title: "Personal Details", icon: User },
-//   { id: 2, title: "Personal Information", icon: Calendar },
-//   { id: 3, title: "Address & Contact", icon: Briefcase },
-// ];
-
-// export default function CreateProfilePage() {
-//   const { data: session, status } = useSession();
-//   const [currentStep, setCurrentStep] = useState(1);
-//   const [guideIndex, setGuideIndex] = useState(0);
-//   const [spotlight, setSpotlight] = useState({ top: 0, left: 0, width: 0, height: 0 });
-//   const [formData, setFormData] = useState({
-//     first_name: "", middle_name: "", last_name: "", suffix: "",
-//     date_of_birth: "", age: "", gender: "", marital_status: "",
-//     religion: "", occupation: "", phone_number: "", municipality: "",
-//     barangay: "", address: "",
-//   });
-
-//   const activeField = ONBOARDING_SEQUENCE[guideIndex];
-
-//   // AI Voice
-//   const speak = useCallback((text) => {
-//     if (typeof window !== "undefined" && window.speechSynthesis) {
-//       window.speechSynthesis.cancel();
-//       const utterance = new SpeechSynthesisUtterance(text);
-//       utterance.rate = 1;
-//       window.speechSynthesis.speak(utterance);
-//     }
-//   }, []);
-
-//   // Sync spotlight with field
-//   useEffect(() => {
-//     const el = document.getElementById(activeField.id);
-//     if (el) {
-//       const rect = el.getBoundingClientRect();
-//       setSpotlight({
-//         top: rect.top + window.scrollY,
-//         left: rect.left + window.scrollX,
-//         width: rect.width,
-//         height: rect.height
-//       });
-//       speak(activeField.question);
-//       if (activeField.step !== currentStep) setCurrentStep(activeField.step);
-//     }
-//   }, [guideIndex, currentStep, speak, activeField]);
-
-//   const handleNextGuide = () => {
-//     const value = formData[activeField.id];
-//     if (activeField.id !== "middle_name" && activeField.id !== "suffix" && !value) {
-//       toast.error("Please fill this field to continue.");
-//       return;
-//     }
-//     if (guideIndex < ONBOARDING_SEQUENCE.length - 1) setGuideIndex(guideIndex + 1);
-//   };
-
-//   const handleInputChange = (field, value) => {
-//     setFormData(prev => ({ ...prev, [field]: value }));
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative">
-
-//       {/* 1. BLUR OVERLAY */}
-//       <div className="fixed inset-0 z-[100] pointer-events-none transition-all duration-500"
-//         style={{
-//           background: `rgba(0, 0, 0, 0.4)`,
-//           backdropFilter: 'blur(3px)',
-//           clipPath: `polygon(0% 0%, 0% 100%, ${spotlight.left - 8}px 100%, ${spotlight.left - 8}px ${spotlight.top - 8}px, ${spotlight.left + spotlight.width + 8}px ${spotlight.top - 8}px, ${spotlight.left + spotlight.width + 8}px ${spotlight.top + spotlight.height + 8}px, ${spotlight.left - 8}px ${spotlight.top + spotlight.height + 8}px, ${spotlight.left - 8}px 100%, 100% 100%, 100% 0%)`
-//         }}
-//       />
-
-//       {/* 2. FLOATING AI POPUP (Left Side) */}
-//       <div className="fixed z-[110] transition-all duration-500 flex items-center"
-//         style={{ top: spotlight.top + (spotlight.height / 2) - 40, left: spotlight.left - 310 }}
-//       >
-//         <div className="w-[280px] bg-white p-4 rounded-xl shadow-2xl border-l-4 border-primary">
-//           <div className="flex items-center gap-2 mb-2">
-//             <Sparkles className="w-4 h-4 text-primary" />
-//             <span className="text-[10px] font-bold text-primary uppercase">AI Onboarding</span>
-//           </div>
-//           <p className="text-gray-900 font-semibold text-sm mb-3">{activeField.question}</p>
-//           <Button size="sm" onClick={handleNextGuide} className="w-full h-8 text-xs">Next Step</Button>
-//         </div>
-//         <div className="w-0 h-0 border-y-[8px] border-y-transparent border-l-[12px] border-l-white" />
-//       </div>
-
-//       {/* 3. ORIGINAL FORM DESIGN */}
-//       <div className="relative z-10 flex items-center justify-center p-4 py-8">
-//         <div className="w-full max-w-5xl">
-//           <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
-//             <CardHeader className="text-center pb-8 pt-8 px-8 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border-b">
-//               <div className="mb-4 flex justify-center">
-//                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg">
-//                   <User className="w-8 h-8 text-white" />
-//                 </div>
-//               </div>
-//               <CardTitle className="text-3xl font-bold text-gray-900">Complete Your Profile</CardTitle>
-//               <CardDescription className="text-gray-600 max-w-md mx-auto mt-2">
-//                 Please provide your information to complete your registration.
-//               </CardDescription>
-//             </CardHeader>
-
-//             <CardContent className="p-8">
-//               {/* ORIGINAL STEP INDICATOR */}
-//               <div className="mb-10 relative flex items-center justify-between">
-//                 <div className="hidden sm:block absolute top-6 left-0 right-0 h-0.5 bg-gray-200 -z-0">
-//                   <div className="h-full bg-primary transition-all duration-500" style={{ width: `${((currentStep - 1) / 2) * 100}%` }} />
-//                 </div>
-//                 {STEPS_CONFIG.map((step) => (
-//                   <div key={step.id} className="flex flex-col items-center flex-1 relative z-10">
-//                     <div className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all ${currentStep >= step.id ? 'bg-primary border-primary text-white scale-110 shadow-lg' : 'bg-white border-gray-300 text-gray-400'}`}>
-//                       {currentStep > step.id ? <CheckCircle2 className="w-6 h-6" /> : <step.icon className="w-5 h-5" />}
-//                     </div>
-//                     <span className={`text-xs font-bold mt-2 ${currentStep >= step.id ? 'text-primary' : 'text-gray-500'}`}>{step.title}</span>
-//                   </div>
-//                 ))}
-//               </div>
-
-//               {/* FORM FIELDS (Restoring Grid and Styles) */}
-//               <div className="space-y-6">
-//                 {currentStep === 1 && (
-//                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//                     <div className="space-y-2">
-//                       <Label className="flex items-center gap-2">First Name <span className="text-red-500">*</span></Label>
-//                       <Input id="first_name" value={formData.first_name} onChange={(e) => handleInputChange("first_name", e.target.value)} className={`h-11 ${activeField.id === 'first_name' ? 'relative z-[111] bg-white ring-2 ring-primary border-primary' : 'opacity-40 pointer-events-none'}`} />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Middle Name</Label>
-//                       <Input id="middle_name" value={formData.middle_name} onChange={(e) => handleInputChange("middle_name", e.target.value)} className={`h-11 ${activeField.id === 'middle_name' ? 'relative z-[111] bg-white ring-2 ring-primary border-primary' : 'opacity-40 pointer-events-none'}`} />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Last Name *</Label>
-//                       <Input id="last_name" value={formData.last_name} onChange={(e) => handleInputChange("last_name", e.target.value)} className={`h-11 ${activeField.id === 'last_name' ? 'relative z-[111] bg-white ring-2 ring-primary border-primary' : 'opacity-40 pointer-events-none'}`} />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Suffix</Label>
-//                       <Input id="suffix" value={formData.suffix} onChange={(e) => handleInputChange("suffix", e.target.value)} className={`h-11 ${activeField.id === 'suffix' ? 'relative z-[111] bg-white ring-2 ring-primary border-primary' : 'opacity-40 pointer-events-none'}`} />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Date of Birth *</Label>
-//                       <Input id="date_of_birth" type="date" value={formData.date_of_birth} onChange={(e) => handleInputChange("date_of_birth", e.target.value)} className={`h-11 ${activeField.id === 'date_of_birth' ? 'relative z-[111] bg-white ring-2 ring-primary border-primary' : 'opacity-40 pointer-events-none'}`} />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Gender *</Label>
-//                       <div id="gender" className={activeField.id === 'gender' ? 'relative z-[111] bg-white rounded-md ring-2 ring-primary' : 'opacity-40 pointer-events-none'}>
-//                         <Select onValueChange={(v) => handleInputChange("gender", v)} value={formData.gender}>
-//                           <SelectTrigger className="h-11"><SelectValue placeholder="Select gender" /></SelectTrigger>
-//                           <SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem></SelectContent>
-//                         </Select>
-//                       </div>
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label>Marital Status *</Label>
-//                       <div id="marital_status" className={activeField.id === 'marital_status' ? 'relative z-[111] bg-white rounded-md ring-2 ring-primary' : 'opacity-40 pointer-events-none'}>
-//                         <Select onValueChange={(v) => handleInputChange("marital_status", v)} value={formData.marital_status}>
-//                           <SelectTrigger className="h-11"><SelectValue placeholder="Select marital status" /></SelectTrigger>
-//                           <SelectContent><SelectItem value="Single">Single</SelectItem><SelectItem value="Married">Married</SelectItem></SelectContent>
-//                         </Select>
-//                       </div>
-//                     </div>
-//                   </div>
-//                 )}
-
-//                 {/* Step 2 & 3 similarly structured with id checks... */}
-//               </div>
-
-//               {/* Progress Footer */}
-//               <div className="mt-12 pt-6 border-t flex justify-between">
-//                 <Button variant="outline" disabled={currentStep === 1} className="h-11 px-6">
-//                   <ChevronLeft className="w-4 h-4 mr-2" /> Previous
-//                 </Button>
-//                 <div className="text-sm font-medium text-gray-400">Step {currentStep} of 3</div>
-//                 <Button className="h-11 px-8 bg-primary" disabled={guideIndex < ONBOARDING_SEQUENCE.length - 1}>
-//                   Finish Profile <ChevronRight className="w-4 h-4 ml-2" />
-//                 </Button>
-//               </div>
-//             </CardContent>
-//           </Card>
-//         </div>
-//       </div>
-//     </div >
-//   );
-// }
-
-// "use client";
-
-// import { useState, useEffect, useCallback, useMemo } from "react";
-// import { User, Calendar, Briefcase, CheckCircle2, ChevronLeft, ChevronRight, AlertCircle } from "lucide-react";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-// import { Label } from "@/components/ui/label";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-// import { toast } from "sonner";
-// import {
-//   GetAllMunicipalities,
-//   BarangayCityofMati,
-//   BarangayMunicipalityofBanaybanay,
-//   BarangayMunicipalityofLupon,
-//   BarangayMunicipalityofSanIsidro,
-//   BarangayMunicipalityofGovernorGeneroso,
-// } from "@/lib/constants/municipalities";
-
-// const ONBOARDING_SEQUENCE = [
-//   { id: "first_name", question: "Please enter your first name", step: 1, optional: false },
-//   { id: "middle_name", question: "What is your middle name?", step: 1, optional: true },
-//   { id: "last_name", question: "Enter your last name", step: 1, optional: false },
-//   { id: "suffix", question: "Any suffix like Jr. or Sr.?", step: 1, optional: true },
-//   { id: "date_of_birth", question: "When is your birthday?", step: 1, optional: false },
-//   { id: "gender", question: "Select your gender", step: 1, optional: false },
-//   { id: "marital_status", question: "What's your marital status?", step: 1, optional: false },
-//   { id: "religion", question: "What is your religion?", step: 2, optional: false },
-//   { id: "occupation", question: "What is your occupation?", step: 2, optional: false },
-//   { id: "phone_number", question: "Enter your 11-digit phone number (starts with 09)", step: 2, optional: false },
-//   { id: "municipality", question: "Select your municipality", step: 3, optional: false },
-//   { id: "barangay", question: "Select your barangay", step: 3, optional: false },
-//   { id: "precinct_number", question: "Enter your precinct number (optional)", step: 3, optional: true },
-//   { id: "designation", question: "Enter your designation (optional)", step: 3, optional: true },
-//   { id: "address", question: "Enter your complete home address", step: 3, optional: false },
-// ];
-
-// const STEPS_CONFIG = [
-//   { id: 1, title: "Personal Details", icon: User },
-//   { id: 2, title: "Personal Information", icon: Calendar },
-//   { id: 3, title: "Address & Contact", icon: Briefcase },
-// ];
-
-// export default function CreateProfilePage() {
-//   const [currentStep, setCurrentStep] = useState(1);
-//   const [guideIndex, setGuideIndex] = useState(0);
-//   const [isFinished, setIsFinished] = useState(false);
-//   const [mounted, setMounted] = useState(false);
-//   const [spotlightReady, setSpotlightReady] = useState(false);
-//   const [errors, setErrors] = useState({}); // Error state
-//   const [spotlight, setSpotlight] = useState({ top: 0, left: 0, width: 0, height: 0 });
-//   const [formData, setFormData] = useState({
-//     first_name: "", middle_name: "", last_name: "", suffix: "",
-//     date_of_birth: "", gender: "", marital_status: "",
-//     religion: "", occupation: "", phone_number: "", municipality: "",
-//     barangay: "", precinct_number: "", designation: "", address: "",
-//   });
-
-//   const activeField = ONBOARDING_SEQUENCE[guideIndex];
-
-//   const barangayOptions = useMemo(() => {
-//     switch (formData.municipality) {
-//       case "City of Mati": return BarangayCityofMati;
-//       case "Municipality of Banaybanay": return BarangayMunicipalityofBanaybanay;
-//       case "Municipality of Lupon": return BarangayMunicipalityofLupon;
-//       case "Municipality of San Isidro": return BarangayMunicipalityofSanIsidro;
-//       case "Municipality of Governor Generoso": return BarangayMunicipalityofGovernorGeneroso;
-//       default: return [];
-//     }
-//   }, [formData.municipality]);
-
-//   const speak = useCallback((text) => {
-//     if (typeof window !== "undefined" && window.speechSynthesis) {
-//       window.speechSynthesis.cancel();
-//       const utterance = new SpeechSynthesisUtterance(text);
-//       window.speechSynthesis.speak(utterance);
-//     }
-//   }, []);
-
-//   const updateSpotlight = useCallback(() => {
-//     if (isFinished || !mounted) return;
-//     const el = document.getElementById(`container-${activeField.id}`);
-//     if (el) {
-//       const rect = el.getBoundingClientRect();
-//       const paddingX = 22;
-//       const paddingY = 10;
-//       setSpotlight({
-//         top: rect.top + window.scrollY - paddingY,
-//         left: rect.left + window.scrollX - paddingX,
-//         width: rect.width + (paddingX * 2),
-//         height: rect.height + (paddingY * 2)
-//       });
-//       setSpotlightReady(true);
-//     }
-//   }, [activeField, isFinished, mounted]);
-
-//   useEffect(() => {
-//     setMounted(true);
-//   }, []);
-
-//   useEffect(() => {
-//     if (!mounted) return;
-
-//     // Multiple attempts to ensure the spotlight catches the element after all transitions/layout
-//     const attempts = [0, 100, 300, 800, 1500];
-//     const timers = attempts.map(delay => setTimeout(updateSpotlight, delay));
-
-//     window.addEventListener('scroll', updateSpotlight, { passive: true });
-//     window.addEventListener('resize', updateSpotlight);
-
-//     // Slight delay for the very first speak call to ensure speechSynthesis is ready
-//     let speakTimer;
-//     if (!isFinished) {
-//       if (guideIndex === 0) {
-//         speakTimer = setTimeout(() => speak(activeField.question), 1000);
-//       } else {
-//         speak(activeField.question);
-//       }
-//     }
-
-//     return () => {
-//       timers.forEach(clearTimeout);
-//       if (speakTimer) clearTimeout(speakTimer);
-//       window.removeEventListener('scroll', updateSpotlight);
-//       window.removeEventListener('resize', updateSpotlight);
-//     };
-//   }, [guideIndex, activeField, speak, isFinished, updateSpotlight, mounted]);
-
-//   const handleNextGuide = useCallback(() => {
-//     const value = formData[activeField.id];
-
-//     // Error Handling
-//     if (!activeField.optional && !value) {
-//       const errorMsg = `${activeField.id.replace('_', ' ')} is required`;
-//       setErrors({ [activeField.id]: errorMsg });
-//       toast.error(errorMsg);
-//       speak(`Please fill the ${activeField.id.replace('_', ' ')} field to continue.`);
-//       return;
-//     }
-
-//     // Clear errors if field is filled
-//     setErrors({});
-
-//     if (guideIndex < ONBOARDING_SEQUENCE.length - 1) {
-//       const nextField = ONBOARDING_SEQUENCE[guideIndex + 1];
-//       if (nextField.step !== currentStep) setCurrentStep(nextField.step);
-//       setGuideIndex(guideIndex + 1);
-//     } else {
-//       setIsFinished(true);
-//       toast.success("All fields ready! You can now create your profile.");
-//     }
-//   }, [activeField, formData, guideIndex, currentStep, speak]);
-
-//   const handlePrevGuide = () => {
-//     if (guideIndex > 0) {
-//       const prevField = ONBOARDING_SEQUENCE[guideIndex - 1];
-//       if (prevField.step !== currentStep) setCurrentStep(prevField.step);
-//       setGuideIndex(guideIndex - 1);
-//       setErrors({});
-//       if (isFinished) setIsFinished(false);
-//     }
-//   };
-
-//   // Gradient style from your request
-//   const primaryGradient = "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200/50";
-
-//   return (
-//     <div className="min-h-screen bg-slate-50 relative pb-20 overflow-x-hidden">
-
-//       {!isFinished && mounted && (
-//         <div className={`transition-opacity duration-300 ${spotlightReady ? 'opacity-100' : 'opacity-0'}`}>
-//           <div className="fixed inset-0 z-[100] pointer-events-none bg-black/45 backdrop-blur-[0.5px] transition-all duration-100"
-//             style={{
-//               clipPath: `path('M 0 0 h ${window.innerWidth} v ${window.innerHeight} h -${window.innerWidth} Z M ${spotlight.left} ${spotlight.top - window.scrollY} a 12 12 0 0 0 -12 12 v ${spotlight.height - 24} a 12 12 0 0 0 12 12 h ${spotlight.width - 24} a 12 12 0 0 0 12 -12 v -${spotlight.height - 24} a 12 12 0 0 0 -12 -12 z')`,
-//               fillRule: 'evenodd'
-//             }}
-//           />
-
-//           <div className="fixed z-[120] transition-all duration-100 px-6 py-4 bg-white shadow-2xl rounded-2xl flex flex-col gap-3 min-w-[340px] border border-gray-100"
-//             style={{
-//               top: (spotlight.top - window.scrollY) - 140,
-//               left: Math.max(20, spotlight.left)
-//             }}>
-//             <p className="text-[#1A1C1E] text-base font-bold leading-tight">{activeField.question}</p>
-//             <div className="flex items-center justify-between mt-1">
-//               <div className="text-gray-400 font-bold tracking-tighter text-sm">
-//                 <span className="text-gray-900">{guideIndex + 1}</span>
-//                 <span className="opacity-30">/{ONBOARDING_SEQUENCE.length}</span>
-//               </div>
-//               <div className="flex gap-2">
-//                 {guideIndex > 0 && (
-//                   <button onClick={handlePrevGuide} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-full font-bold text-xs hover:bg-gray-200 transition-all">Back</button>
-//                 )}
-//                 <button onClick={handleNextGuide} className={`text-white px-8 py-2 rounded-full font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition-all ${primaryGradient}`}>Next</button>
-//               </div>
-//             </div>
-//             <div className="absolute -bottom-2 left-8 w-4 h-4 bg-white rotate-45 border-r border-b border-gray-100" />
-//           </div>
-//         </div>
-//       )}
-
-//       <div className="relative z-10 flex flex-col items-center p-4 pt-16">
-//         <Card className="w-full max-w-5xl shadow-2xl border-0 bg-white rounded-3xl overflow-hidden">
-//           <CardHeader className="text-center pb-8 pt-12 px-8 bg-slate-50/50 border-b">
-//             <div className="mb-4 flex justify-center">
-//               <div className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg ${primaryGradient}`}>
-//                 <User className="w-8 h-8 text-white" />
-//               </div>
-//             </div>
-//             <CardTitle className="text-3xl font-bold text-[#1A1C1E]">Complete Your Profile</CardTitle>
-//             <CardDescription className="text-gray-500 mt-2 text-sm font-medium">Please provide your information to complete your registration.</CardDescription>
-//           </CardHeader>
-
-//           <CardContent className="p-10">
-//             {/* Step Indicators with your Gradient */}
-//             <div className="mb-14 flex justify-between">
-//               {STEPS_CONFIG.map((step) => (
-//                 <div key={step.id} className="flex flex-col items-center flex-1">
-//                   <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${currentStep >= step.id ? `${primaryGradient} border-transparent text-white` : 'bg-white text-gray-300'}`}>
-//                     {currentStep > step.id ? <CheckCircle2 size={20} /> : <step.icon size={18} />}
-//                   </div>
-//                   <span className={`text-[10px] font-bold mt-2 uppercase tracking-tighter ${currentStep >= step.id ? 'text-blue-600' : 'text-gray-400'}`}>{step.title}</span>
-//                 </div>
-//               ))}
-//             </div>
-
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-//               {ONBOARDING_SEQUENCE.filter(f => f.step === currentStep).map((field) => {
-//                 const isActive = activeField.id === field.id && !isFinished;
-//                 const hasError = errors[field.id];
-
-//                 return (
-//                   <div key={field.id} id={`container-${field.id}`}
-//                     className={`flex flex-col gap-2 transition-all duration-300 relative 
-//                     ${isFinished ? 'opacity-100 z-10' : isActive ? 'z-[110] opacity-100 scale-[1.02]' : 'opacity-10 pointer-events-none'}`}>
-
-//                     <Label className={`font-bold text-[11px] uppercase tracking-widest px-1 transition-colors ${hasError ? 'text-red-500' : 'text-gray-400'}`}>
-//                       {field.id.replace('_', ' ')} {field.optional ? "(optional)" : "*"}
-//                     </Label>
-
-//                     {["gender", "marital_status", "municipality", "barangay"].includes(field.id) ? (
-//                       <Select onValueChange={(v) => { setFormData({ ...formData, [field.id]: v }); setErrors({}); }} value={formData[field.id]}>
-//                         <SelectTrigger className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${hasError ? 'border-red-500 ring-1 ring-red-100' : 'focus:border-blue-600'}`}>
-//                           <SelectValue placeholder={`Select ${field.id.replace('_', ' ')}`} />
-//                         </SelectTrigger>
-//                         <SelectContent className="z-[300]">
-//                           {field.id === "gender" && <><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem></>}
-//                           {field.id === "marital_status" && <><SelectItem value="Single">Single</SelectItem><SelectItem value="Married">Married</SelectItem></>}
-//                           {field.id === "municipality" && GetAllMunicipalities.map(m => <SelectItem key={m.name} value={m.name}>{m.name}</SelectItem>)}
-//                           {field.id === "barangay" && barangayOptions.map(b => <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>)}
-//                         </SelectContent>
-//                       </Select>
-//                     ) : (
-//                       <Input
-//                         type={field.id === "date_of_birth" ? "date" : "text"}
-//                         value={formData[field.id]}
-//                         onChange={(e) => { setFormData({ ...formData, [field.id]: e.target.value }); setErrors({}); }}
-//                         onKeyDown={(e) => e.key === "Enter" && handleNextGuide()}
-//                         className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${hasError ? 'border-red-500 ring-1 ring-red-100 focus:border-red-500' : 'focus:border-blue-600'}`}
-//                         placeholder={`Enter your ${field.id.replace('_', ' ')}`}
-//                         autoComplete="off"
-//                       />
-//                     )}
-
-//                     {/* Error Message UI */}
-//                     {hasError && (
-//                       <div className="flex items-center gap-1 mt-1 px-1 text-red-500 animate-in fade-in slide-in-from-top-1">
-//                         <AlertCircle size={12} />
-//                         <span className="text-[10px] font-bold italic">{hasError}</span>
-//                       </div>
-//                     )}
-//                   </div>
-//                 );
-//               })}
-//             </div>
-
-//             <div className={`mt-16 pt-8 border-t flex items-center justify-between transition-opacity duration-500 ${isFinished ? 'opacity-100' : 'opacity-30 pointer-events-none'}`}>
-//               <Button variant="outline" className="rounded-xl px-6 h-12" onClick={() => { setIsFinished(false); setGuideIndex(ONBOARDING_SEQUENCE.length - 1); }}>
-//                 <ChevronLeft className="w-4 h-4 mr-2" /> Back to Edit
-//               </Button>
-//               <Button className={`rounded-xl px-10 h-12 text-white font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${primaryGradient}`}>
-//                 Create Profile <ChevronRight className="w-4 h-4 ml-2" />
-//               </Button>
-//             </div>
-//           </CardContent>
-//         </Card>
-//       </div>
-//     </div>
-//   );
-// }
 
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { User, Calendar, Briefcase, CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, Languages } from "lucide-react";
+import {
+  User,
+  Calendar,
+  Briefcase,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
+  Languages,
+  Globe,
+  Sparkle,
+  SparkleIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import {
   GetAllMunicipalities,
@@ -2202,14 +875,26 @@ import {
 const TRANSLATIONS = {
   English: {
     title: "Complete Your Profile",
-    description: "Please provide your information to complete your registration.",
+    description:
+      "Please provide your information to complete your registration.",
     steps: ["Personal Details", "Personal Information", "Address & Contact"],
     labels: {
-      first_name: "First Name", middle_name: "Middle Name", last_name: "Last Name", suffix: "Suffix",
-      date_of_birth: "Date of Birth", gender: "Gender", marital_status: "Marital Status",
-      religion: "Religion", occupation: "Occupation", phone_number: "Phone Number",
-      municipality: "Municipality", barangay: "Barangay", precinct_number: "Precinct Number",
-      designation: "Designation", address: "Home Address", optional: "(optional)"
+      first_name: "First Name",
+      middle_name: "Middle Name",
+      last_name: "Last Name",
+      suffix: "Suffix",
+      date_of_birth: "Date of Birth",
+      gender: "Gender",
+      marital_status: "Marital Status",
+      religion: "Religion",
+      occupation: "Occupation",
+      phone_number: "Phone Number",
+      municipality: "Municipality",
+      barangay: "Barangay",
+      precinct_number: "Precinct Number",
+      designation: "Designation",
+      address: "Home Address",
+      optional: "(optional)",
     },
     questions: {
       first_name: "Please enter your first name",
@@ -2228,18 +913,41 @@ const TRANSLATIONS = {
       designation: "Enter your designation (optional)",
       address: "Enter your complete home address",
     },
-    ui: { back: "Back", next: "Next", create: "Create Profile", edit: "Back to Edit", required: "is required", fill: "Please fill the field to continue." }
+    ui: {
+      back: "Back",
+      next: "Next",
+      create: "Create Profile",
+      edit: "Back to Edit",
+      required: "is required",
+      fill: "Please fill the field to continue.",
+    },
   },
   Filipino: {
     title: "Kumpletuhin ang Iyong Profile",
-    description: "Mangyaring ibigay ang iyong impormasyon upang makumpleto ang pagpaparehistro.",
-    steps: ["Personal na Detalye", "Personal na Impormasyon", "Address at Contact"],
+    description:
+      "Mangyaring ibigay ang iyong impormasyon upang makumpleto ang pagpaparehistro.",
+    steps: [
+      "Personal na Detalye",
+      "Personal na Impormasyon",
+      "Address at Contact",
+    ],
     labels: {
-      first_name: "Pangalan", middle_name: "Gitnang Pangalan", last_name: "Apelyido", suffix: "Suffix",
-      date_of_birth: "Araw ng Kapanganakan", gender: "Kasarian", marital_status: "Katayuang Sibil",
-      religion: "Relihiyon", occupation: "Trabaho", phone_number: "Numero ng Telepono",
-      municipality: "Munisipalidad", barangay: "Barangay", precinct_number: "Numero ng Precinto",
-      designation: "Designasyon", address: "Tirahan", optional: "(opsyonal)"
+      first_name: "Pangalan",
+      middle_name: "Gitnang Pangalan",
+      last_name: "Apelyido",
+      suffix: "Suffix",
+      date_of_birth: "Araw ng Kapanganakan",
+      gender: "Kasarian",
+      marital_status: "Katayuang Sibil",
+      religion: "Relihiyon",
+      occupation: "Trabaho",
+      phone_number: "Numero ng Telepono",
+      municipality: "Munisipalidad",
+      barangay: "Barangay",
+      precinct_number: "Numero ng Precinto",
+      designation: "Designasyon",
+      address: "Tirahan",
+      optional: "(opsyonal)",
     },
     questions: {
       first_name: "Mangyaring ilagay ang iyong unang pangalan",
@@ -2258,18 +966,41 @@ const TRANSLATIONS = {
       designation: "Ilagay ang iyong designasyon (opsyonal)",
       address: "Ilagay ang iyong kumpletong address ng bahay",
     },
-    ui: { back: "Bumalik", next: "Susunod", create: "Lumikha ng Profile", edit: "Bumalik sa Pag-edit", required: "ay kailangan", fill: "Mangyaring punan ang field para magpatuloy." }
+    ui: {
+      back: "Bumalik",
+      next: "Susunod",
+      create: "Lumikha ng Profile",
+      edit: "Bumalik sa Pag-edit",
+      required: "ay kailangan",
+      fill: "Mangyaring punan ang field para magpatuloy.",
+    },
   },
   Cebuano: {
     title: "Kompletuhon ang Imong Profile",
-    description: "Palihug ihatag ang imong impormasyon aron makompleto ang pagparehistro.",
-    steps: ["Personal nga Detalye", "Personal nga Impormasyon", "Address ug Contact"],
+    description:
+      "Palihug ihatag ang imong impormasyon aron makompleto ang pagparehistro.",
+    steps: [
+      "Personal nga Detalye",
+      "Personal nga Impormasyon",
+      "Address ug Contact",
+    ],
     labels: {
-      first_name: "Unang Pangalan", middle_name: "Tunga nga Pangalan", last_name: "Apelyido", suffix: "Suffix",
-      date_of_birth: "Adlaw nga Natawhan", gender: "Kasarian", marital_status: "Status sa Pagpuyo",
-      religion: "Relihiyon", occupation: "Trabaho", phone_number: "Numero sa Telepono",
-      municipality: "Munisipyo", barangay: "Barangay", precinct_number: "Numero sa Precinto",
-      designation: "Designasyon", address: "Address sa Balay", optional: "(opsyonal)"
+      first_name: "Unang Pangalan",
+      middle_name: "Tunga nga Pangalan",
+      last_name: "Apelyido",
+      suffix: "Suffix",
+      date_of_birth: "Adlaw nga Natawhan",
+      gender: "Kasarian",
+      marital_status: "Status sa Pagpuyo",
+      religion: "Relihiyon",
+      occupation: "Trabaho",
+      phone_number: "Numero sa Telepono",
+      municipality: "Munisipyo",
+      barangay: "Barangay",
+      precinct_number: "Numero sa Precinto",
+      designation: "Designasyon",
+      address: "Address sa Balay",
+      optional: "(opsyonal)",
     },
     questions: {
       first_name: "Palihug isulod ang imong unang pangalan",
@@ -2288,8 +1019,15 @@ const TRANSLATIONS = {
       designation: "Isulod ang imong designasyon (opsyonal)",
       address: "Isulod ang imong kompleto nga address sa balay",
     },
-    ui: { back: "Balik", next: "Sunod", create: "Paghimo og Profile", edit: "Balik sa Pag-edit", required: "gikinahanglan", fill: "Palihug sulati ang field aron magpadayon." }
-  }
+    ui: {
+      back: "Balik",
+      next: "Sunod",
+      create: "Paghimo og Profile",
+      edit: "Balik sa Pag-edit",
+      required: "gikinahanglan",
+      fill: "Palihug sulati ang field aron magpadayon.",
+    },
+  },
 };
 
 const ONBOARDING_SEQUENCE = [
@@ -2318,74 +1056,93 @@ export default function CreateProfilePage() {
   const [mounted, setMounted] = useState(false);
   const [spotlightReady, setSpotlightReady] = useState(false);
   const [errors, setErrors] = useState({});
-  const [spotlight, setSpotlight] = useState({ top: 0, left: 0, width: 0, height: 0 });
+  const [spotlight, setSpotlight] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+  });
   const [formData, setFormData] = useState({
-    first_name: "", middle_name: "", last_name: "", suffix: "",
-    date_of_birth: "", gender: "", marital_status: "",
-    religion: "", occupation: "", phone_number: "", municipality: "",
-    barangay: "", precinct_number: "", designation: "", address: "",
+    first_name: "",
+    middle_name: "",
+    last_name: "",
+    suffix: "",
+    date_of_birth: "",
+    gender: "",
+    marital_status: "",
+    religion: "",
+    occupation: "",
+    phone_number: "",
+    municipality: "",
+    barangay: "",
+    precinct_number: "",
+    designation: "",
+    address: "",
   });
 
   // Use a fallback to prevent "null" errors
-  const t = useMemo(() => (language ? TRANSLATIONS[language] : TRANSLATIONS["English"]), [language]);
+  const t = useMemo(
+    () => (language ? TRANSLATIONS[language] : TRANSLATIONS["English"]),
+    [language]
+  );
 
   const activeField = ONBOARDING_SEQUENCE[guideIndex];
 
   const barangayOptions = useMemo(() => {
     switch (formData.municipality) {
-      case "City of Mati": return BarangayCityofMati;
-      case "Municipality of Banaybanay": return BarangayMunicipalityofBanaybanay;
-      case "Municipality of Lupon": return BarangayMunicipalityofLupon;
-      case "Municipality of San Isidro": return BarangayMunicipalityofSanIsidro;
-      case "Municipality of Governor Generoso": return BarangayMunicipalityofGovernorGeneroso;
-      default: return [];
+      case "City of Mati":
+        return BarangayCityofMati;
+      case "Municipality of Banaybanay":
+        return BarangayMunicipalityofBanaybanay;
+      case "Municipality of Lupon":
+        return BarangayMunicipalityofLupon;
+      case "Municipality of San Isidro":
+        return BarangayMunicipalityofSanIsidro;
+      case "Municipality of Governor Generoso":
+        return BarangayMunicipalityofGovernorGeneroso;
+      default:
+        return [];
     }
   }, [formData.municipality]);
 
- const speak = useCallback((text) => {
-  if (typeof window !== "undefined" && window.speechSynthesis) {
-    const synth = window.speechSynthesis;
+  const speak = useCallback(
+    (text) => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        const synth = window.speechSynthesis;
 
-    // Stop previous speech
-    synth.cancel();
+        synth.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = synth.getVoices();
 
-    // Get all available voices
-    const voices = synth.getVoices();
+        // 🎯 FORCE one consistent female English voice
+        const femaleVoice =
+          voices.find(
+            (v) =>
+              v.lang === "en-US" &&
+              (v.name.toLowerCase().includes("zira") ||
+                v.name.toLowerCase().includes("google") ||
+                v.name.toLowerCase().includes("female"))
+          ) ||
+          voices.find((v) => v.lang === "en-US") ||
+          voices[0];
 
-    // Try to find a more natural voice
-    let selectedVoice =
-      voices.find(v => v.name.includes("Google") && v.lang.includes("en")) ||
-      voices.find(v => v.name.includes("Microsoft") && v.lang.includes("en")) ||
-      voices.find(v => v.lang === "en-US") ||
-      voices[0];
+        // 🌍 IMPORTANT: always force English voice (no matter language)
+        utterance.voice = femaleVoice;
+        utterance.lang = "en-US";
 
-    // Language handling
-    if (language === "Filipino") {
-      selectedVoice =
-        voices.find(v => v.lang.includes("fil")) ||
-        voices.find(v => v.lang.includes("en")) ||
-        selectedVoice;
-      utterance.lang = "fil-PH";
-    } else if (language === "Cebuano") {
-      utterance.lang = "en-US"; // Cebuano voices limited → fallback
-    } else {
-      utterance.lang = "en-US";
-    }
+        // optional: still let text be multilingual
+        // but voice remains SAME female
 
-    if (selectedVoice) {
-      utterance.voice = selectedVoice;
-    }
+        utterance.rate = 0.9;
+        utterance.pitch = 1.1;
+        utterance.volume = 1;
 
-    // 🔥 Human-like tuning
-    utterance.rate = 0.9;   // slower = more natural
-    utterance.pitch = 1;    // natural pitch
-    utterance.volume = 1;
-
-    synth.speak(utterance);
-  }
-}, [language]);
+        synth.speak(utterance);
+      }
+    },
+    [language]
+  );
 
   const updateSpotlight = useCallback(() => {
     if (isFinished || !mounted || !language) return;
@@ -2397,8 +1154,8 @@ export default function CreateProfilePage() {
       setSpotlight({
         top: rect.top + window.scrollY - paddingY,
         left: rect.left + window.scrollX - paddingX,
-        width: rect.width + (paddingX * 2),
-        height: rect.height + (paddingY * 2)
+        width: rect.width + paddingX * 2,
+        height: rect.height + paddingY * 2,
       });
       setSpotlightReady(true);
     }
@@ -2409,23 +1166,23 @@ export default function CreateProfilePage() {
   }, []);
 
   useEffect(() => {
-  if (typeof window !== "undefined" && window.speechSynthesis) {
-    window.speechSynthesis.getVoices();
-
-    window.speechSynthesis.onvoiceschanged = () => {
+    if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.getVoices();
-    };
-  }
-}, []);
+
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
 
   useEffect(() => {
     if (!mounted || !language) return;
 
     const attempts = [0, 100, 300, 800, 1500];
-    const timers = attempts.map(delay => setTimeout(updateSpotlight, delay));
+    const timers = attempts.map((delay) => setTimeout(updateSpotlight, delay));
 
-    window.addEventListener('scroll', updateSpotlight, { passive: true });
-    window.addEventListener('resize', updateSpotlight);
+    window.addEventListener("scroll", updateSpotlight, { passive: true });
+    window.addEventListener("resize", updateSpotlight);
 
     let speakTimer;
     if (!isFinished && t) {
@@ -2440,10 +1197,19 @@ export default function CreateProfilePage() {
     return () => {
       timers.forEach(clearTimeout);
       if (speakTimer) clearTimeout(speakTimer);
-      window.removeEventListener('scroll', updateSpotlight);
-      window.removeEventListener('resize', updateSpotlight);
+      window.removeEventListener("scroll", updateSpotlight);
+      window.removeEventListener("resize", updateSpotlight);
     };
-  }, [guideIndex, activeField, speak, isFinished, updateSpotlight, mounted, language, t]);
+  }, [
+    guideIndex,
+    activeField,
+    speak,
+    isFinished,
+    updateSpotlight,
+    mounted,
+    language,
+    t,
+  ]);
 
   const handleNextGuide = useCallback(() => {
     const value = formData[activeField.id];
@@ -2479,7 +1245,8 @@ export default function CreateProfilePage() {
     }
   };
 
-  const primaryGradient = "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200/50";
+  const primaryGradient =
+    "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200/50";
 
   // Check mounted first to avoid hydration mismatch
   if (!mounted) return null;
@@ -2488,25 +1255,32 @@ export default function CreateProfilePage() {
   if (!language) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-2xl border-0 bg-white rounded-3xl overflow-hidden">
-          <CardHeader className="text-center pb-8 pt-12 px-8">
-            <div className="mb-4 flex justify-center">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg ${primaryGradient}`}>
-                <Languages className="w-8 h-8 text-white" />
-              </div>
+        <Card className="w-full max-w-md shadow-2xl border-0 bg-gray-100 rounded-3xl overflow-hidden">
+          <CardHeader className="text-center pb-6 pt-8 px-8">
+            <div className="mb-2 flex justify-center items-center gap-2 text-gray-700">
+              <SparklesIcon className="text-xl text-blue-900"></SparklesIcon>
+              <p className="text-lg font-medium">
+                Please select your preferred language first
+              </p>
             </div>
-            <CardTitle className="text-2xl font-bold text-[#1A1C1E]">Select Your Language</CardTitle>
-            <CardDescription className="text-gray-500 mt-2">Pumili ng wika / Palihug pagpili og pinulongan</CardDescription>
           </CardHeader>
-          <CardContent className="p-8 flex flex-col gap-4">
-            {["English", "Filipino", "Cebuano"].map((lang) => (
-              <Button
-                key={lang}
-                onClick={() => setLanguage(lang)}
-                className={`h-14 rounded-2xl text-lg font-bold transition-all hover:scale-[1.02] active:scale-95 ${primaryGradient}`}
+
+          <CardContent className="p-6 flex flex-col gap-4">
+            {[
+              { code: "US", lang: "English" },
+              { code: "PH", lang: "Filipino" },
+              { code: "PH", lang: "Cebuano" },
+            ].map((item) => (
+              <button
+                key={item.lang}
+                onClick={() => setLanguage(item.lang)}
+                className="flex items-center gap-4 h-14 px-5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-lg transition-all duration-200 
+        hover:bg-blue-900 hover:text-white hover:border-blue-900"
               >
-                {lang}
-              </Button>
+                <Globe className="w-5 h-5" />
+                <span className="w-10 font-normal">{item.code}</span>
+                <span>{item.lang}</span>
+              </button>
             ))}
           </CardContent>
         </Card>
@@ -2523,30 +1297,61 @@ export default function CreateProfilePage() {
   return (
     <div className="min-h-screen bg-slate-50 relative pb-20 overflow-x-hidden">
       {!isFinished && t && (
-        <div className={`transition-opacity duration-300 ${spotlightReady ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="fixed inset-0 z-[100] pointer-events-none bg-black/45 backdrop-blur-[0.5px] transition-all duration-100"
+        <div
+          className={`transition-opacity duration-300 ${
+            spotlightReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div
+            className="fixed inset-0 z-[100] pointer-events-none bg-black/45 backdrop-blur-[0.5px] transition-all duration-100"
             style={{
-              clipPath: `path('M 0 0 h ${window.innerWidth} v ${window.innerHeight} h -${window.innerWidth} Z M ${spotlight.left} ${spotlight.top - window.scrollY} a 12 12 0 0 0 -12 12 v ${spotlight.height - 24} a 12 12 0 0 0 12 12 h ${spotlight.width - 24} a 12 12 0 0 0 12 -12 v -${spotlight.height - 24} a 12 12 0 0 0 -12 -12 z')`,
-              fillRule: 'evenodd'
+              clipPath: `path('M 0 0 h ${window.innerWidth} v ${
+                window.innerHeight
+              } h -${window.innerWidth} Z M ${spotlight.left} ${
+                spotlight.top - window.scrollY
+              } a 12 12 0 0 0 -12 12 v ${
+                spotlight.height - 24
+              } a 12 12 0 0 0 12 12 h ${
+                spotlight.width - 24
+              } a 12 12 0 0 0 12 -12 v -${
+                spotlight.height - 24
+              } a 12 12 0 0 0 -12 -12 z')`,
+              fillRule: "evenodd",
             }}
           />
 
-          <div className="fixed z-[120] transition-all duration-100 px-6 py-4 bg-white shadow-2xl rounded-2xl flex flex-col gap-3 min-w-[340px] border border-gray-100"
+          <div
+            className="fixed z-[120] transition-all duration-100 px-6 py-4 bg-white shadow-2xl rounded-2xl flex flex-col gap-3 min-w-[340px] border border-gray-100"
             style={{
-              top: (spotlight.top - window.scrollY) - 140,
-              left: Math.max(20, spotlight.left)
-            }}>
-            <p className="text-[#1A1C1E] text-base font-bold leading-tight">{t.questions[activeField.id]}</p>
+              top: spotlight.top - window.scrollY - 140,
+              left: Math.max(20, spotlight.left),
+            }}
+          >
+            <p className="text-[#1A1C1E] text-base font-bold leading-tight">
+              {t.questions[activeField.id]}
+            </p>
             <div className="flex items-center justify-between mt-1">
               <div className="text-gray-400 font-bold tracking-tighter text-sm">
                 <span className="text-gray-900">{guideIndex + 1}</span>
-                <span className="opacity-30">/{ONBOARDING_SEQUENCE.length}</span>
+                <span className="opacity-30">
+                  /{ONBOARDING_SEQUENCE.length}
+                </span>
               </div>
               <div className="flex gap-2">
                 {guideIndex > 0 && (
-                  <button onClick={handlePrevGuide} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-full font-bold text-xs hover:bg-gray-200 transition-all">{t.ui.back}</button>
+                  <button
+                    onClick={handlePrevGuide}
+                    className="bg-gray-100 text-gray-700 px-4 py-2 rounded-full font-bold text-xs hover:bg-gray-200 transition-all"
+                  >
+                    {t.ui.back}
+                  </button>
                 )}
-                <button onClick={handleNextGuide} className={`text-white px-8 py-2 rounded-full font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition-all ${primaryGradient}`}>{t.ui.next}</button>
+                <button
+                  onClick={handleNextGuide}
+                  className={`text-white px-8 py-2 rounded-full font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition-all ${primaryGradient}`}
+                >
+                  {t.ui.next}
+                </button>
               </div>
             </div>
             <div className="absolute -bottom-2 left-8 w-4 h-4 bg-white rotate-45 border-r border-b border-gray-100" />
@@ -2558,80 +1363,190 @@ export default function CreateProfilePage() {
         <Card className="w-full max-w-5xl shadow-2xl border-0 bg-white rounded-3xl overflow-hidden">
           <CardHeader className="text-center pb-8 pt-12 px-8 bg-slate-50/50 border-b">
             <div className="mb-4 flex justify-center">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg ${primaryGradient}`}>
+              <div
+                className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg ${primaryGradient}`}
+              >
                 <User className="w-8 h-8 text-white" />
               </div>
             </div>
-            <CardTitle className="text-3xl font-bold text-[#1A1C1E]">{t.title}</CardTitle>
-            <CardDescription className="text-gray-500 mt-2 text-sm font-medium">{t.description}</CardDescription>
+            <CardTitle className="text-3xl font-bold text-[#1A1C1E]">
+              {t.title}
+            </CardTitle>
+            <CardDescription className="text-gray-500 mt-2 text-sm font-medium">
+              {t.description}
+            </CardDescription>
           </CardHeader>
 
           <CardContent className="p-10">
             <div className="mb-14 flex justify-between">
               {STEPS_CONFIG.map((step) => (
-                <div key={step.id} className="flex flex-col items-center flex-1">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${currentStep >= step.id ? `${primaryGradient} border-transparent text-white` : 'bg-white text-gray-300'}`}>
-                    {currentStep > step.id ? <CheckCircle2 size={20} /> : <step.icon size={18} />}
+                <div
+                  key={step.id}
+                  className="flex flex-col items-center flex-1"
+                >
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
+                      currentStep >= step.id
+                        ? `${primaryGradient} border-transparent text-white`
+                        : "bg-white text-gray-300"
+                    }`}
+                  >
+                    {currentStep > step.id ? (
+                      <CheckCircle2 size={20} />
+                    ) : (
+                      <step.icon size={18} />
+                    )}
                   </div>
-                  <span className={`text-[10px] font-bold mt-2 uppercase tracking-tighter ${currentStep >= step.id ? 'text-blue-600' : 'text-gray-400'}`}>{step.title}</span>
+                  <span
+                    className={`text-[10px] font-bold mt-2 uppercase tracking-tighter ${
+                      currentStep >= step.id ? "text-blue-900" : "text-gray-400"
+                    }`}
+                  >
+                    {step.title}
+                  </span>
                 </div>
               ))}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-              {ONBOARDING_SEQUENCE.filter(f => f.step === currentStep).map((field) => {
-                const isActive = activeField.id === field.id && !isFinished;
-                const hasError = errors[field.id];
+              {ONBOARDING_SEQUENCE.filter((f) => f.step === currentStep).map(
+                (field) => {
+                  const isActive = activeField.id === field.id && !isFinished;
+                  const hasError = errors[field.id];
 
-                return (
-                  <div key={field.id} id={`container-${field.id}`}
-                    className={`flex flex-col gap-2 transition-all duration-300 relative 
-                    ${isFinished ? 'opacity-100 z-10' : isActive ? 'z-[110] opacity-100 scale-[1.02]' : 'opacity-10 pointer-events-none'}`}>
+                  return (
+                    <div
+                      key={field.id}
+                      id={`container-${field.id}`}
+                      className={`flex flex-col gap-2 transition-all duration-300 relative 
+                    ${
+                      isFinished
+                        ? "opacity-100 z-10"
+                        : isActive
+                        ? "z-[110] opacity-100 scale-[1.02]"
+                        : "opacity-10 pointer-events-none"
+                    }`}
+                    >
+                      <Label
+                        className={`font-bold text-[11px] uppercase tracking-widest px-1 transition-colors ${
+                          hasError ? "text-red-500" : "text-gray-400"
+                        }`}
+                      >
+                        {t.labels[field.id]}{" "}
+                        {field.optional ? t.labels.optional : "*"}
+                      </Label>
 
-                    <Label className={`font-bold text-[11px] uppercase tracking-widest px-1 transition-colors ${hasError ? 'text-red-500' : 'text-gray-400'}`}>
-                      {t.labels[field.id]} {field.optional ? t.labels.optional : "*"}
-                    </Label>
+                      {[
+                        "gender",
+                        "marital_status",
+                        "municipality",
+                        "barangay",
+                      ].includes(field.id) ? (
+                        <Select
+                          onValueChange={(v) => {
+                            setFormData({ ...formData, [field.id]: v });
+                            setErrors({});
+                          }}
+                          value={formData[field.id]}
+                        >
+                          <SelectTrigger
+                            className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${
+                              hasError
+                                ? "border-red-500 ring-1 ring-red-100"
+                                : "focus:border-blue-800"
+                            }`}
+                          >
+                            <SelectValue
+                              placeholder={`${
+                                language === "English" ? "Select" : "Pumili"
+                              } ${t.labels[field.id]}`}
+                            />
+                          </SelectTrigger>
+                          <SelectContent className="z-[300]">
+                            {field.id === "gender" && (
+                              <>
+                                <SelectItem value="Male">Male</SelectItem>
+                                <SelectItem value="Female">Female</SelectItem>
+                              </>
+                            )}
+                            {field.id === "marital_status" && (
+                              <>
+                                <SelectItem value="Single">Single</SelectItem>
+                                <SelectItem value="Married">Married</SelectItem>
+                              </>
+                            )}
+                            {field.id === "municipality" &&
+                              GetAllMunicipalities.map((m) => (
+                                <SelectItem key={m.name} value={m.name}>
+                                  {m.name}
+                                </SelectItem>
+                              ))}
+                            {field.id === "barangay" &&
+                              barangayOptions.map((b) => (
+                                <SelectItem key={b.name} value={b.name}>
+                                  {b.name}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          type={field.id === "date_of_birth" ? "date" : "text"}
+                          value={formData[field.id]}
+                          onChange={(e) => {
+                            setFormData({
+                              ...formData,
+                              [field.id]: e.target.value,
+                            });
+                            setErrors({});
+                          }}
+                          onKeyDown={(e) =>
+                            e.key === "Enter" && handleNextGuide()
+                          }
+                          className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${
+                            hasError
+                              ? "border-red-500 ring-1 ring-red-100 focus:border-red-500"
+                              : "focus:border-blue-800"
+                          }`}
+                          placeholder={`${
+                            language === "English" ? "Enter" : "Ilagay"
+                          } ${t.labels[field.id]}`}
+                          autoComplete="off"
+                        />
+                      )}
 
-                    {["gender", "marital_status", "municipality", "barangay"].includes(field.id) ? (
-                      <Select onValueChange={(v) => { setFormData({ ...formData, [field.id]: v }); setErrors({}); }} value={formData[field.id]}>
-                        <SelectTrigger className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${hasError ? 'border-red-500 ring-1 ring-red-100' : 'focus:border-blue-600'}`}>
-                          <SelectValue placeholder={`${language === "English" ? "Select" : "Pumili"} ${t.labels[field.id]}`} />
-                        </SelectTrigger>
-                        <SelectContent className="z-[300]">
-                          {field.id === "gender" && <><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem></>}
-                          {field.id === "marital_status" && <><SelectItem value="Single">Single</SelectItem><SelectItem value="Married">Married</SelectItem></>}
-                          {field.id === "municipality" && GetAllMunicipalities.map(m => <SelectItem key={m.name} value={m.name}>{m.name}</SelectItem>)}
-                          {field.id === "barangay" && barangayOptions.map(b => <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input
-                        type={field.id === "date_of_birth" ? "date" : "text"}
-                        value={formData[field.id]}
-                        onChange={(e) => { setFormData({ ...formData, [field.id]: e.target.value }); setErrors({}); }}
-                        onKeyDown={(e) => e.key === "Enter" && handleNextGuide()}
-                        className={`h-12 border-gray-200 bg-white font-semibold shadow-sm rounded-xl transition-all ${hasError ? 'border-red-500 ring-1 ring-red-100 focus:border-red-500' : 'focus:border-blue-600'}`}
-                        placeholder={`${language === "English" ? "Enter" : "Ilagay"} ${t.labels[field.id]}`}
-                        autoComplete="off"
-                      />
-                    )}
-
-                    {hasError && (
-                      <div className="flex items-center gap-1 mt-1 px-1 text-red-500 animate-in fade-in slide-in-from-top-1">
-                        <AlertCircle size={12} />
-                        <span className="text-[10px] font-bold italic">{hasError}</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      {hasError && (
+                        <div className="flex items-center gap-1 mt-1 px-1 text-red-500 animate-in fade-in slide-in-from-top-1">
+                          <AlertCircle size={12} />
+                          <span className="text-[10px] font-bold italic">
+                            {hasError}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+              )}
             </div>
 
-            <div className={`mt-16 pt-8 border-t flex items-center justify-between transition-opacity duration-500 ${isFinished ? 'opacity-100' : 'opacity-30 pointer-events-none'}`}>
-              <Button variant="outline" className="rounded-xl px-6 h-12" onClick={() => { setIsFinished(false); setGuideIndex(ONBOARDING_SEQUENCE.length - 1); }}>
+            <div
+              className={`mt-16 pt-8 border-t flex items-center justify-between transition-opacity duration-500 ${
+                isFinished ? "opacity-100" : "opacity-30 pointer-events-none"
+              }`}
+            >
+              <Button
+                variant="outline"
+                className="rounded-xl px-6 h-12"
+                onClick={() => {
+                  setIsFinished(false);
+                  setGuideIndex(ONBOARDING_SEQUENCE.length - 1);
+                }}
+              >
                 <ChevronLeft className="w-4 h-4 mr-2" /> {t.ui.edit}
               </Button>
-              <Button className={`rounded-xl px-10 h-12 text-white font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${primaryGradient}`}>
+              <Button
+                className={`rounded-xl px-10 h-12 text-white font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${primaryGradient}`}
+              >
                 {t.ui.create} <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
